@@ -31,7 +31,7 @@ app.get("/api/health",(req,res)=>{
 
 app.get("/api/about",(req,res)=>{
     res.json ({
-        project:"class",
+        project:"Discuss Hub",
         version:"v1.2.1"
     })
 })
