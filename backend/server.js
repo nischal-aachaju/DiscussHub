@@ -9,7 +9,7 @@ import { protect } from "./src/middleware/authMiddleware.js";
 import cors from "cors"
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT;
 
 app.use(cors({
     origin: process.env.CLIENT_URL,
