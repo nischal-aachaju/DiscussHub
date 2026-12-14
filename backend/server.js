@@ -2,6 +2,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import { initDb } from './src/config/initDb.js';
 import authRoutes from './src/routes/authRoutes.js'
+import toDoListRoute from'./src/routes/toDoListRoute.js'
 import { notFound } from './src/middleware/notFound.js';
 import { errorHandler } from './src/middleware/errorHandler.js';
 import cors from "cors"
@@ -21,6 +22,7 @@ app.use((req, res, next) => {
 });
 
 app.use('/api/auth', authRoutes)
+app.use('/api/notes',toDoListRoute)
 
 app.get("/", (req, res) => {
     res.send("Discuss Hub")

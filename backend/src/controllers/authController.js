@@ -1,13 +1,13 @@
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
 import { validateRegister, validateLogin } from "../utils/validator.js";
+import { createUser, findByEmail } from "../models/userModel.js";
 import {
   signToken,
   COOKIE_NAME,
   cookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
-import { createUser, findByEmail } from "../models/userModel.js";
 
 export async function register(req, res) {
   const error = validateRegister(req.body);
