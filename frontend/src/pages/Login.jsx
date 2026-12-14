@@ -44,7 +44,7 @@ export default function Login() {
       footer={
         <>
           New here?{" "}
-          <Link to="/register" className="font-semibold text-brand-700">
+          <Link to="/register" className="font-semibold text-blue-400 hover:text-blue-300">
             Create an account
           </Link>
         </>
@@ -75,7 +75,7 @@ export default function Login() {
           onChange={handleChange}
           error={errors.password}
         />
-        <Link to="/forgotpassword" className=" flex justify-end">Forgot Password?</Link>
+        <Link to="/forgotpassword" className="flex justify-end text-gray-100 underline">Forgot Password?</Link>
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Logging in..." : "Log in"}
         </Button>

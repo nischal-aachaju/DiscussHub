@@ -25,7 +25,7 @@ const ForgotPassword = () => {
             footer={
                 <>
                     Already have an account?{" "}
-                    <Link to="/login" className="font-semibold text-brand-700">
+                    <Link to="/login" className="font-semibold text-blue-400 hover:text-blue-300">
                         Log in
                     </Link>
                 </>

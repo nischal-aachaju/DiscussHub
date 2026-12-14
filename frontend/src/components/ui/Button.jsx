@@ -1,8 +1,8 @@
 const variants = {
-  primary: "bg-btn-700 text-white hover:bg-btn-900",
-  outline: "border border-brand-600 text-brand-700 hover:bg-brand-50",
-  ghost: "text-slate-700 hover:bg-slate-100",
-  light: "bg-white text-brand-700 hover:bg-brand-50",
+  primary: "bg-blue-500 text-white hover:bg-blue-400",
+  outline: "border border-blue-500/60 text-blue-400 hover:bg-blue-500/10",
+  ghost: "text-gray-300 hover:bg-white/10",
+  light:"bg-[#161a23] text-white border border-white/10 hover:bg-[#1c212c]",
 };
 export default function Button({
   as: Component = "button",
