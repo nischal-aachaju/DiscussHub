@@ -2,7 +2,7 @@ export default function AuthCard({ title, subtitle, children, footer }) {
   return (
     <div
       className="flex min-h-[calc(100vh-4rem)] items-start justify-center
-bg-gradient-to-br from-brand-50 via-slate-50 to-brand-100 px-4 py-8 sm:items-center sm:py-12"
+      bg-linear-to-br from-brand-50 via-slate-50 to-brand-100 px-4 py-8 sm:items-center sm:py-12"
     >
       <div
         className="w-full max-w-md p-6 bg-white shadow-sm rounded-2xl ring-1 ring-slate-200 sm:p-8"

@@ -7,8 +7,18 @@
   --color-brand-600: #0d9488;
   --color-brand-700: #0f766e;
   --color-brand-900: #134e4a;
+
+  --color-primary-background:#090b0f;
+  --color-secondary-background:#11141C;
+  --color-btn-700:#0b5cf9;
+  --color-btn-900:#054bd2;
 }
 
+/* *{
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+} */
 html {
   scroll-behavior: smooth;
 }

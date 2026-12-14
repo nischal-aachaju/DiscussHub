@@ -57,6 +57,6 @@ export async function createUser(name, email, passwordHash) {
 VALUES ($1, $2, $3)
 RETURNING ${PUBLIC_COLUMNS}`,
     [name, email, passwordHash],
-  );
+  );  
   return result.rows[0];
 }

@@ -23,7 +23,7 @@ app.use((req, res, next) => {
 app.use('/api/auth', authRoutes)
 
 app.get("/", (req, res) => {
-    res.send("Hello coder, i am from backend")
+    res.send("Discuss Hub")
 })
 
 app.get("/api/health", (req, res) => {

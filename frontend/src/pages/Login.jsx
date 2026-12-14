@@ -35,6 +35,7 @@ export default function Login() {
     } finally {
       setSubmitting(false);
     }
+
   }
   return (
     <AuthCard
@@ -74,6 +75,7 @@ export default function Login() {
           onChange={handleChange}
           error={errors.password}
         />
+        <Link to="/forgotpassword" className=" flex justify-end">Forgot Password?</Link>
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Logging in..." : "Log in"}
         </Button>

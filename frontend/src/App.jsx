@@ -6,24 +6,30 @@ import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import GuestRoute from "./routes/GuestRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import ForgotPassword from "./pages/ForgotPassword";
+import Home from "./pages/Home";
+import TermsAndConditions from "./pages/TermsAndConditions";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Navigate to="/login" replace />} />
         <Route element={<GuestRoute />}>
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
+        <Route path="/" element={<Home/>}/>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgotpassword" element={<ForgotPassword/>} />
+          <Route path="/TermsAndConditions" element={<TermsAndConditions/>}/>
         </Route>
         <Route element={<ProtectedRoute />}>
-          <Route path="dashboard" element={<Dashboard />} />
-        </Route>
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>  
         <Route element={<ProtectedRoute adminOnly />}>
-          <Route path="admin" element={<Dashboard admin />} />
+          <Route path="/admin" element={<Dashboard admin />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
+      
     </Routes>
   );
 }
