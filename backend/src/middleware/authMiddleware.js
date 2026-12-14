@@ -1,7 +1,9 @@
 import { COOKIE_NAME, verifyToken } from "../utils/token.js";
 import { AppError } from "../utils/AppError.js";
 
-export function protect(req, res, next) {
+import { findById } from "../models/userModel.js";
+
+export async function protect(req, res, next) {
   const token = req.cookies?.[COOKIE_NAME];
 
   if (!token) {
@@ -15,6 +17,12 @@ export function protect(req, res, next) {
     throw new AppError("Invalid or expired token", 401);
   }
 
-  req.userId = decoded.id;
+  req.user = await findById(decoded.id);
+  if (!req.user) throw new AppError("Account no longer exists", 401);
+  next();
+}
+
+export function requireAdmin(req, res, next) {
+  if (req.user.role !== "admin") throw new AppError("Admin access required", 403);
   next();
 }

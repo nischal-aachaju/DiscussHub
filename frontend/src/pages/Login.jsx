@@ -6,7 +6,7 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
-import { validateLogin } from "../utils/validators";
+import { validateLogin } from "../utils/Validators";
 export default function Login() {
 
   const { login } = useAuth();
@@ -39,7 +39,7 @@ export default function Login() {
   return (
     <AuthCard
       title="Welcome back"
-      subtitle="Log in to your CampusHub account"
+      subtitle="Log in to your Discuss Hub account"
       footer={
         <>
           New here?{" "}

@@ -1,4 +1,4 @@
-import { api } from "./Client";
+import { api } from "./client";
 
 export function registerUser(details) {
   return api("/auth/register", { method: "POST", body: details });
@@ -11,4 +11,8 @@ export function logoutUser() {
 }
 export function getCurrentUser() {
   return api("/auth/me");
+}
+
+export function getAdminSession() {
+  return api("/auth/admin");
 }

@@ -1,150 +1,29 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import Container from "./Container";
-import Button from "../ui/Button";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-
-const links = [
-  { label: "Features", href: "/#features" },
-
-  { label: "How it works", href: "/#how" },
-
-  { label: "Contact", href: "/#contact" },
-];
+import Button from "../ui/Button";
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
-
   const { user, logout } = useAuth();
-
-  const navigate = useNavigate();
-
-  function closeMenu() {
-    setOpen(false);
-  }
-
+  const [error, setError] = useState("");
   async function handleLogout() {
-    await logout();
-
-    closeMenu();
-
-    navigate("/");
+    setError("");
+    try {
+      await logout();
+    } catch (err) {
+      setError(err.message);
+    }
   }
-
   return (
-    <header
-      className="sticky top-0 z-20 border-b border-slate-200 bg-white/90
-
-backdrop-blur"
-    >
-      <Container className="flex h-16 items-center justify-between">
-        <Link to="/" className="text-xl font-bold text-brand-700">
-          CampusHub
+    <header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-brand-900">
+          <span aria-hidden="true" className="grid h-8 w-9 place-items-center rounded-xl rounded-bl-sm bg-brand-700 pb-2 text-white">...</span>
+          Discuss Hub
         </Link>
-        <nav className="hidden items-center gap-6 md:flex">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-slate-600 hover:text-brand-700"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-3 md:flex">
-          {user ? (
-            <>
-              <span className="text-sm text-slate-600">Hi, {user.name}</span>
-
-              <Button as={Link} to="/dashboard" variant="ghost">
-                Dashboard
-              </Button>
-
-              <Button variant="outline" onClick={handleLogout}>
-                Log out
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button as={Link} to="/login" variant="ghost">
-                Log in
-              </Button>
-
-              <Button as={Link} to="/register">
-                Get started
-              </Button>
-            </>
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="min-h-11 rounded-lg px-4 font-semibold text-slate-700
-
-hover:bg-slate-100 md:hidden"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-      </Container>
-
-      {open && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
-          <Container className="flex flex-col gap-1 py-3">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={closeMenu}
-                className="rounded-lg px-3 py-3 text-base text-slate-700
-
-hover:bg-slate-100"
-              >
-                {link.label}
-              </a>
-            ))}
-
-            <div className="mt-2 flex flex-col gap-2">
-              {user ? (
-                <>
-                  <p className="px-3 text-sm text-slate-600">
-                    Signed in as {user.name}
-                  </p>
-
-                  <Button
-                    as={Link}
-                    to="/dashboard"
-                    variant="outline"
-                    onClick={closeMenu}
-                  >
-                    Dashboard
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button onClick={handleLogout}>Log out</Button>
-
-                  <Button
-                    as={Link}
-                    to="/login"
-                    variant="outline"
-                    onClick={closeMenu}
-                  >
-                    Log in
-                  </Button>
-
-                  <Button as={Link} to="/register" onClick={closeMenu}>
-                    Get started
-                  </Button>
-                </>
-              )}
-            </div>
-          </Container>
-        </div>
-      )}
+        {user && <Button variant="outline" onClick={handleLogout}>Log out</Button>}
+      </div>
+      {error && <p role="alert" className="text-center text-red-700">{error}</p>}
     </header>
   );
 }

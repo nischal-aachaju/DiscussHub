@@ -9,7 +9,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "resetUsers": "node src/script/resetUsers.js",
+    "showUsers":"node src/script/showUsers.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,16 +1,40 @@
 import pool from "../config/db.js";
+
 export async function createUsersTable() {
-  await pool.query(`
-CREATE TABLE IF NOT EXISTS users (
-id SERIAL PRIMARY KEY,
-name VARCHAR(100) NOT NULL,
-email VARCHAR(255) UNIQUE NOT NULL,
-password_hash TEXT NOT NULL,
-role VARCHAR(20) NOT NULL DEFAULT 'student'
-CHECK (role IN ('admin', 'teacher', 'student')),
-created_at TIMESTAMP NOT NULL DEFAULT NOW()
-)
-`);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(827361)");
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        role VARCHAR(20) NOT NULL DEFAULT 'user'
+          CONSTRAINT discusshub_users_role CHECK (role IN ('admin', 'user')),
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      )
+    `);
+    const legacy = await client.query(`
+      SELECT 1 FROM pg_constraint
+      WHERE conrelid = 'users'::regclass AND conname = 'users_role_check'
+    `);
+    if (legacy.rowCount) {
+      await client.query(`
+        ALTER TABLE users DROP CONSTRAINT users_role_check;
+        UPDATE users SET role = 'user' WHERE role IN ('teacher', 'student');
+        ALTER TABLE users ALTER COLUMN role SET DEFAULT 'user',
+          ADD CONSTRAINT discusshub_users_role CHECK (role IN ('admin', 'user'))
+      `);
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 const PUBLIC_COLUMNS = "id, name, email, role, created_at";

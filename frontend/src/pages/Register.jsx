@@ -6,7 +6,7 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
-import { validateRegister } from "../utils/validators";
+import { validateRegister } from "../utils/Validators";
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ export default function Register() {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Join CampusHub in under a minute"
+      subtitle="Join Discuss Hub in under a minute"
       footer={
         <>
           Already have an account?{" "}

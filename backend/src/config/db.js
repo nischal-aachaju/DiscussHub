@@ -70,12 +70,14 @@ export async function ensureDatabase(){
     await client.connect();
 
     try{
+        // Serialize first startup when multiple backend processes share a database.
+        await client.query("SELECT pg_advisory_lock(hashtext($1))", [DB_NAME]);
         const result = await client.query(
             "SELECT 1 FROM pg_database WHERE datname = $1", [DB_NAME]
         );
 
         if(result.rowCount === 0){
-            await client.query(`CREATE DATABASE ${DB_NAME}`);
+            await client.query(`CREATE DATABASE "${DB_NAME}"`);
             console.log(`Database ${DB_NAME} created`);
         };
     }finally{

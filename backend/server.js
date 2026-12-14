@@ -2,10 +2,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import { initDb } from './src/config/initDb.js';
 import authRoutes from './src/routes/authRoutes.js'
-import studentRoutes from './src/routes/studentRoutes.js';
 import { notFound } from './src/middleware/notFound.js';
 import { errorHandler } from './src/middleware/errorHandler.js';
-import { protect } from "./src/middleware/authMiddleware.js";
 import cors from "cors"
 
 const app = express();
@@ -22,7 +20,6 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use("/api/students", protect, studentRoutes)
 app.use('/api/auth', authRoutes)
 
 app.get("/", (req, res) => {

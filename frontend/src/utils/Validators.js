@@ -32,11 +32,11 @@ export function validateRegister({ name, email, password, confirmPassword }) {
   }
   if (password.length < 8) {
     errors.password = "Password must be at least 8 characters";
-  } else if (password.length > 72) {
-    errors.password = "Password must be at most 72 characters";
-    if (confirmPassword !== password) {
-      errors.confirmPassword = "Passwords do not match";
-    }
+  } else if (new TextEncoder().encode(password).length > 72) {
+    errors.password = "Password must be at most 72 UTF-8 bytes";
+  }
+  if (confirmPassword !== password) {
+    errors.confirmPassword = "Passwords do not match";
   }
   return errors;
 }
