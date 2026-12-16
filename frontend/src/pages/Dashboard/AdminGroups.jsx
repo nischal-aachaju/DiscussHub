@@ -1,7 +1,7 @@
 
-
+import { Link } from "react-router-dom";
+import Notes from "../../components/Notes/Notes";
 import Button from "../../components/ui/Button";
-
 
 const stats = [
   { label: "Total groups", value: 12, note: "Across Discuss Hub", dot: "bg-blue-500" },
@@ -33,14 +33,16 @@ export default function AdminGroups() {
               View every group, monitor membership, and manage group lifecycle.
             </p>
           </div>
-
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d1017] px-4 py-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-500 text-sm">
-              ✓
-            </span>
-            <div>
-              <p className="text-xs font-semibold">Admin access only</p>
-              <p className="text-[11px] text-gray-500">You can manage all groups</p>
+          <div className=" flex flex-row gap-2 items-center">
+              <Link to="/notes" as='button' variant='outline' ><Button variant="outline">Notes</Button></Link>
+            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d1017] px-4 py-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-500 text-sm">
+                ✓
+              </span>
+              <div>
+                <p className="text-xs font-semibold">Admin access only</p>
+                <p className="text-[11px] text-gray-500">You can manage all groups</p>
+              </div>
             </div>
           </div>
         </div>
@@ -104,9 +106,8 @@ export default function AdminGroups() {
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                            g.active ? "bg-blue-500 text-white" : "bg-[#161a23] text-gray-300"
-                          }`}
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${g.active ? "bg-blue-500 text-white" : "bg-[#161a23] text-gray-300"
+                            }`}
                         >
                           {g.initials}
                         </span>
@@ -121,11 +122,10 @@ export default function AdminGroups() {
                     <td className="px-5 py-3 text-gray-400">{g.last}</td>
                     <td className="px-5 py-3">
                       <span
-                        className={`inline-block rounded-full px-4 py-1 text-[11px] font-semibold ${
-                          g.active
-                            ? "bg-green-500/15 text-green-400"
-                            : "bg-yellow-500/15 text-yellow-400"
-                        }`}
+                        className={`inline-block rounded-full px-4 py-1 text-[11px] font-semibold ${g.active
+                          ? "bg-green-500/15 text-green-400"
+                          : "bg-yellow-500/15 text-yellow-400"
+                          }`}
                       >
                         {g.active ? "Active" : "Inactive"}
                       </span>

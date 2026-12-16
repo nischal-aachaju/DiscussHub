@@ -48,7 +48,7 @@ export default function Navbar() {
 
         {user && (
           <div className="relative" ref={profileRef}>
-            <Button variant="ghost" className="rounded-8xl" onClick={myProfile}>
+            <Button variant="ghost" className="rounded-8xl " onClick={myProfile}>
               Hi, {user.name}
             </Button>
 

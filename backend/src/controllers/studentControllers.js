@@ -15,7 +15,7 @@ export function getStudents(req,res){
 export function getStudentsById(req,res){
     const id = Number(req.params.id);
     const student = students.find(
-        (s)=> s.id === id
+          (s)=> s.id === id
     );
     if(!student){
         return res.status(404).json({message:"Not found"});

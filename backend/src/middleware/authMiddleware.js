@@ -26,3 +26,12 @@ export function requireAdmin(req, res, next) {
   if (req.user.role !== "admin") throw new AppError("Admin access required", 403);
   next();
 }
+export function authorize(...roles) {
+  return (req, res, next) => {
+    console.log("user:", req.user, "role:", req.user?.role)
+    if (!req.user || !roles.includes(req.user.role)) {
+      throw new AppError("You do not have permission to do this", 403);
+    }
+    next();
+  };
+}

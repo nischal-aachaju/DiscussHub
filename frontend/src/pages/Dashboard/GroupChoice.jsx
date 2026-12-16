@@ -1,14 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
-
+import { getAllNotes } from '../../api/notes'   // adjust the path
+import NotesCard from "../../components/Notes/NotesCard";
 
 export default function GroupChoice() {
   const [createForm, setCreateForm] = useState({ name: "", description: "" });
   const [createErrors, setCreateErrors] = useState({});
   const [groupId, setGroupId] = useState("");
   const [joinError, setJoinError] = useState("");
+  const [notes, setNotes] = useState([])
+  const [notesLoading, setNotesLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchNotes() {
+      try {
+        const data = await getAllNotes()
+        setNotes(Array.isArray(data) ? data : data?.data ?? data?.notes ?? [])
+      } catch (err) {
+        console.error(err)
+      } finally {
+        setNotesLoading(false)
+      }
+    }
+    fetchNotes()
+  }, [])
 
   const handleCreateChange = (e) => {
     const { name, value } = e.target;
@@ -43,7 +60,7 @@ export default function GroupChoice() {
   };
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-[#090b0f] px-4 py-8 text-white sm:px-8 sm:py-12 lg:px-16">
+    <div className="min-h-[calc(100dvh-4rem)] bg-primary-background px-4 py-8 text-white sm:px-8 sm:py-12 lg:px-16">
       <div className="mx-auto w-full max-w-5xl">
         <h1 className="text-2xl font-bold sm:text-3xl">Where do you want to go?</h1>
         <p className="mt-1 text-xs text-gray-400 sm:text-sm">
@@ -88,6 +105,29 @@ export default function GroupChoice() {
                 Admins can also send a one-click invite.
               </p>
             </div>
+          </div>
+        </div>
+        <div className="mt-10">
+          <h2 className="text-lg font-semibold sm:text-xl">Notes</h2>
+          <p className="mt-1 text-xs text-gray-400 sm:text-sm">
+            Latest notes from your admins.
+          </p>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {notesLoading && <p className="text-sm text-gray-400">Loading...</p>}
+
+            {!notesLoading && notes.length === 0 && (
+              <p className="text-sm text-gray-500">No notes yet.</p>
+            )}
+
+            {!notesLoading &&
+              notes.map((note) => (
+                <NotesCard
+                  key={note.id ?? note._id}
+                  title={note.title}
+                  desc={note.description}
+                />
+              ))}
           </div>
         </div>
       </div>
