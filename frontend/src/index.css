@@ -22,3 +22,55 @@
 html {
   scroll-behavior: smooth;
 }
+
+.app-shell {
+  background: #fff;
+  color: #0f172a;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.app-shell.dark {
+  background: #090b0f;
+  color: #f8fafc;
+}
+
+.navbar-shell,
+.footer-shell {
+  background: #f1f5f9;
+  color: #0f172a;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.app-shell.dark .navbar-shell,
+.app-shell.dark .footer-shell {
+  background: #11141c;
+  color: #fff;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 9999px;
+  padding: 0.5rem 0.875rem;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.theme-toggle:hover {
+  background: #e2e8f0;
+}
+
+.app-shell.dark .theme-toggle {
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.app-shell.dark .theme-toggle:hover {
+  background: #1e293b;
+}

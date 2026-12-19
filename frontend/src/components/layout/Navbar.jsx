@@ -5,7 +5,7 @@ import logo from "../../assets/images/logo.png";
 import logoText from "../../assets/images/logo_text.png"
 import { useEffect, useRef, useState } from "react";
 
-export default function Navbar() {
+export default function Navbar({ theme, onThemeToggle }) {
   const { user, logout } = useAuth();
   const [error, setError] = useState("");
   const [Profile, setProfile] = useState(false);
@@ -33,18 +33,31 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="bg-secondary-background">
+    <header className="navbar-shell">
       <div className="flex items-center justify-between w-full h-16 px-4 mx-auto sm:px-8 md:px-16 lg:px-32">
         <Link to="/" className="flex items-center gap-1 text-xl font-bold tracking-tight text-brand-900 sm:gap-1.5">
           <img className="h-6 sm:h-10" src={logo} alt="Discuss Hub logo" />
           <img className="h-5 sm:h-6" src={logoText} alt="Discuss Hub" />
         </Link>
 
-        {!user && (
-          <Link to="/login">
-            <Button className="sm:px-6">Get Started</Button>
-          </Link>
-        )}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onThemeToggle}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            aria-pressed={theme === "dark"}
+            className="theme-toggle"
+          >
+            <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+            <span className="hidden sm:inline">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+          </button>
+
+          {!user && (
+            <Link to="/login">
+              <Button className="sm:px-6">Get Started</Button>
+            </Link>
+          )}
+        </div>
 
         {user && (
           <div className="relative" ref={profileRef}>

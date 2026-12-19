@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 const year = new Date().getFullYear();
 export default function Footer() {
   return (
-    <footer id="contact" className="py-8 bg-secondary-background">
+    <footer id="contact" className="footer-shell py-8">
       <Container
         className="flex items-center justify-between gap-2 text-sm text-center text-white sm:flex-row sm:text-left"
       >
