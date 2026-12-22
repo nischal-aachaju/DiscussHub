@@ -9,7 +9,6 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import ForgotPassword from "./pages/ForgotPassword";
 import Home from "./pages/Home";
 import TermsAndConditions from "./pages/TermsAndConditions";
-import Notes from "./components/Notes/Notes";
 
 export default function App() {
   return (
@@ -24,11 +23,9 @@ export default function App() {
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/notes" element={<Notes/>}/>
         </Route>  
         <Route element={<ProtectedRoute adminOnly />}>
           <Route path="/admin" element={<Dashboard admin />} />
-          <Route path="/notes" element={<Notes admin/>}/>
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
