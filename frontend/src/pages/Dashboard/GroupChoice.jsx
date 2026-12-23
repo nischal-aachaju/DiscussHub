@@ -1,32 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
-import { getAllNotes } from '../../api/notes'   // adjust the path
-import NotesCard from "../../components/Notes/NotesCard";
 
 export default function GroupChoice() {
   const [createForm, setCreateForm] = useState({ name: "", description: "" });
   const [createErrors, setCreateErrors] = useState({});
   const [groupId, setGroupId] = useState("");
-  const [joinError, setJoinError] = useState("");
-  const [notes, setNotes] = useState([])
-  const [notesLoading, setNotesLoading] = useState(true)
-
-  useEffect(() => {
-    async function fetchNotes() {
-      try {
-        const data = await getAllNotes()
-        setNotes(Array.isArray(data) ? data : data?.data ?? data?.notes ?? [])
-      } catch (err) {
-        console.error(err)
-      } finally {
-        setNotesLoading(false)
-      }
-    }
-    fetchNotes()
-  }, [])
-
+  const [name, setName] = useState("")
+  const [joinErrors, setJoinErrors] = useState({});
   const handleCreateChange = (e) => {
     const { name, value } = e.target;
     setCreateForm((prev) => ({ ...prev, [name]: value }));
@@ -49,13 +31,21 @@ export default function GroupChoice() {
 
   const handleJoin = (e) => {
     e.preventDefault();
-    const v = groupId.trim();
-    let message = "";
-    if (!v) message = "Group ID is required.";
-    else if (/\s/.test(v)) message = "Group ID cannot contain spaces.";
-    else if (v.length < 4) message = "Group ID is too short.";
-    setJoinError(message);
-    if (message) return;
+     const errors = {};
+    const trimmedName = name.trim();
+    const trimmedGroupId = groupId.trim();
+
+    if (!trimmedName) errors.name = "Name is required.";
+    else if (trimmedName.length < 2) errors.name = "Name must be at least 2 characters.";
+
+    if (!trimmedGroupId) errors.groupId = "Group ID is required.";
+    else if (!/^GROUP-[A-Z0-9]{4,}$/i.test(trimmedGroupId)) {
+      errors.groupId = "Enter a valid group ID, such as GROUP-1234.";
+    }
+
+    setJoinErrors(errors);
+    if (Object.keys(errors).length) return;
+    setJoinErrors({ form: "Joining groups is not available yet." });
     // TODO: join group API
   };
 
@@ -93,41 +83,23 @@ export default function GroupChoice() {
               Enter the group ID shared by an admin.
             </p>
             <form onSubmit={handleJoin} noValidate className="mt-6 space-y-4">
+              <Input id="name" name="name" label="Name" placeholder="Enter name "
+                value={name}
+                onChange={(e) => { setName(e.target.value); setJoinErrors((prev) => ({ ...prev, name: "", form: "" })); }}
+                error={joinErrors.name} />
               <Input id="groupId" name="groupId" label="Group ID" placeholder="GROUP-1234"
                 value={groupId}
-                onChange={(e) => { setGroupId(e.target.value); setJoinError(""); }}
-                error={joinError} />
+                onChange={(e) => { setGroupId(e.target.value); setJoinErrors((prev) => ({ ...prev, groupId: "", form: "" })); }}
+                error={joinErrors.groupId} />
               <Button type="submit" variant="light" className="mt-4 w-full">Join group</Button>
             </form>
+            {joinErrors.form && <p role="status" className="mt-3 text-sm text-gray-400">{joinErrors.form}</p>}
             <div className="mt-4 rounded-xl bg-[#161a23] p-4">
               <p className="text-xs font-semibold sm:text-sm">Invite links</p>
               <p className="mt-1 text-[11px] text-gray-500 sm:text-xs">
                 Admins can also send a one-click invite.
               </p>
             </div>
-          </div>
-        </div>
-        <div className="mt-10">
-          <h2 className="text-lg font-semibold sm:text-xl">Notes</h2>
-          <p className="mt-1 text-xs text-gray-400 sm:text-sm">
-            Latest notes from your admins.
-          </p>
-
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {notesLoading && <p className="text-sm text-gray-400">Loading...</p>}
-
-            {!notesLoading && notes.length === 0 && (
-              <p className="text-sm text-gray-500">No notes yet.</p>
-            )}
-
-            {!notesLoading &&
-              notes.map((note) => (
-                <NotesCard
-                  key={note.id ?? note._id}
-                  title={note.title}
-                  desc={note.description}
-                />
-              ))}
           </div>
         </div>
       </div>

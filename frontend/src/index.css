@@ -14,11 +14,115 @@
   --color-btn-900:#054bd2;
 }
 
-/* *{
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-} */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Backgrounds */
+  --bg-page: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F0F2F5;
+  --canvas-bg: #FFFFFF;
+  --canvas-grid: #D5DAE2;
+
+  /* Borders */
+  --border-default: #E1E4EA;
+  --border-strong: #C8CED8;
+
+  /* Text */
+  --text-primary: #0F1218;
+  --text-secondary: #454D5C;
+  --text-muted: #667085;
+  --text-on-solid: #FFFFFF;
+
+  /* Brand */
+  --primary-solid: #2563EB;
+  --primary-hover: #1D4FD0;
+  --primary-bg: #E8EFFD;
+  --primary-fg: #1D4FD0;
+
+  /* Status */
+  --success-fg: #166534;
+  --success-bg: #DDF4E4;
+  --warning-fg: #8A5A00;
+  --warning-bg: #FFF4D5;
+  --danger-solid: #CF3030;
+  --danger-fg: #B42318;
+  --danger-bg: #FDECEC;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg-page: #0B0D11;
+  --bg-surface: #12151B;
+  --bg-subtle: #181C24;
+  --canvas-bg: #0E1014;
+  --canvas-grid: #2A303B;
+
+  --border-default: #242A35;
+  --border-strong: #343C4B;
+
+  --text-primary: #F3F5F8;
+  --text-secondary: #B4BBC8;
+  --text-muted: #8A93A3;
+  --text-on-solid: #FFFFFF;
+
+  --primary-solid: #2563EB;
+  --primary-hover: #3B74F0;
+  --primary-bg: #15213D;
+  --primary-fg: #8DB1FA;
+
+  --success-fg: #3FB950;
+  --success-bg: #12261A;
+  --warning-fg: #E3B341;
+  --warning-bg: #2B2310;
+  --danger-solid: #CF3030;
+  --danger-fg: #F28B8B;
+  --danger-bg: #2A1517;
+}
+
+/* Expose the variables as Tailwind color utilities */
+@theme inline {
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-canvas: var(--canvas-bg);
+  --color-grid: var(--canvas-grid);
+
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+
+  --color-content: var(--text-primary);
+  --color-content-secondary: var(--text-secondary);
+  --color-content-muted: var(--text-muted);
+  --color-on-solid: var(--text-on-solid);
+
+  --color-primary: var(--primary-solid);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-bg: var(--primary-bg);
+  --color-primary-fg: var(--primary-fg);
+
+  --color-success-fg: var(--success-fg);
+  --color-success-bg: var(--success-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger-solid);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-bg: var(--danger-bg);
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+}
+
+
+
 html {
   scroll-behavior: smooth;
 }

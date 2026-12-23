@@ -16,18 +16,7 @@ export async function createUsersTable() {
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       )
     `);
-    const legacy = await client.query(`
-      SELECT 1 FROM pg_constraint
-      WHERE conrelid = 'users'::regclass AND conname = 'users_role_check'
-    `);
-    if (legacy.rowCount) {
-      await client.query(`
-        ALTER TABLE users DROP CONSTRAINT users_role_check;
-        UPDATE users SET role = 'user' WHERE role IN ('teacher', 'student');
-        ALTER TABLE users ALTER COLUMN role SET DEFAULT 'user',
-          ADD CONSTRAINT discusshub_users_role CHECK (role IN ('admin', 'user'))
-      `);
-    }
+   
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

@@ -1,9 +1,27 @@
-import { Link } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
-import Button from "../ui/Button";
-import logo from "../../assets/images/logo.png";
-import logoText from "../../assets/images/logo_text.png"
-import { useEffect, useRef, useState } from "react";
+
+import { useEffect, useState } from "react";
+import { Sun, Moon } from "lucide-react";
+import logoDark from "../../assets/images/logo.png";
+import logo from "../../assets/images/logo_dark.png";
+import logoTextDark from "../../assets/images/logo_text.png";
+import logoText from "../../assets/images/logo_text_dark.png";
+const links = [
+  { label: "Features", href: "#features" },
+  { label: "How it works", href: "#how-it-works" },
+];
+
+const themes = [
+  { value: "light", label: "Light mode", Icon: Sun },
+  { value: "dark", label: "Dark mode", Icon: Moon },
+];
+
+function getInitialTheme() {
+  try {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
 
 export default function Navbar({ theme, onThemeToggle }) {
   const { user, logout } = useAuth();
@@ -78,36 +96,41 @@ export default function Navbar({ theme, onThemeToggle }) {
                   </div>
                 </div>
 
-                <div className="h-px my-4 bg-white/10" />
-
-               
-                <div className="space-y-2">
-                  <Button
-                    variant="light"
-                    onClick={handleLogout}
-                    className="w-full rounded-lg bg-[#161a23] px-3 py-2.5 text-left text-sm font-medium text-gray-200 transition hover:bg-[#1c212c]"
-                  >
-                    Log out
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-400 transition"
-                  >
-                    Delete account
-                  </Button>
-                </div>
-              </div>
-            )}
+        {/* Theme switch and buttons */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex rounded-full border border-line bg-subtle p-0.5">
+            {themes.map(({ value, label, Icon }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setTheme(value)}
+                aria-label={label}
+                aria-pressed={theme === value}
+                className={`cursor-pointer rounded-full p-1.5 transition-colors ${theme === value
+                  ? "bg-surface text-content shadow-sm"
+                  : "text-content-muted hover:text-content"
+                  }`}
+              >
+                <Icon size={16} />
+              </button>
+            ))}
           </div>
-        )}
-      </div>
 
-      {error && (
-        <p role="alert" className="text-center text-red-400">
-          {error}
-        </p>
-      )}
+          <a
+            href="/login"
+            className="whitespace-nowrap rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-content transition-colors hover:bg-subtle"
+          >
+            Log in
+          </a>
+          <a
+            href="/register"
+            className="hidden whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-solid transition-colors hover:bg-primary-hover sm:block"
+          >
+            Get started
+          </a>
+        </div>
+      </nav>
     </header>
   );
 }
+

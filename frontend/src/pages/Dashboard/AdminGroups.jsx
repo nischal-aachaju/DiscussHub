@@ -1,6 +1,5 @@
 
 import { Link } from "react-router-dom";
-import Notes from "../../components/Notes/Notes";
 import Button from "../../components/ui/Button";
 
 const stats = [
@@ -34,7 +33,6 @@ export default function AdminGroups() {
             </p>
           </div>
           <div className=" flex flex-row gap-2 items-center">
-              <Link to="/notes" as='button' variant='outline' ><Button variant="outline">Notes</Button></Link>
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d1017] px-4 py-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-500 text-sm">
                 ✓
