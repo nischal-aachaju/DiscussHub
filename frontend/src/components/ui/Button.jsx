@@ -18,7 +18,7 @@ const sizes = {
 export default function Button({
   variant = "primary",
   size = "md",
-  to, // page inside the app: renders a React Router <Link>
+  to, 
   type = "button",
   className = "",
   children,

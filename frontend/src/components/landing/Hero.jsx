@@ -15,7 +15,7 @@ export default function Hero() {
   return (
     <section className="bg-page">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[2fr_3fr] lg:py-24">
-        {/* Text */}
+        
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-3 py-1 text-xs font-medium text-primary-fg">
             <span className="h-1.5 w-1.5 rounded-full bg-primary-fg" />
@@ -49,7 +49,6 @@ export default function Hero() {
           </ul>
         </div>
 
-        {/* Voice center screenshot */}
         <div>
           <img
             src={voiceCenterImage}

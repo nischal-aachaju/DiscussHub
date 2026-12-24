@@ -28,7 +28,6 @@ function getInitialTheme() {
 export default function Navbar() {
   const [theme, setTheme] = useState(getInitialTheme);
 
-  // <Link> doesn't scroll to #sections by itself, so do it here
   const { hash, key } = useLocation();
   useEffect(() => {
     if (hash) {
@@ -41,21 +40,20 @@ export default function Navbar() {
     try {
       localStorage.setItem("theme", theme);
     } catch {
-      // storage blocked: the theme still works for this visit
+   //
     }
   }, [theme]);
 
   return (
     <header className="w-full border-b border-line bg-surface">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        {/* Logo and links */}
+
         <div className="flex items-center gap-8">
           <Link to="/" aria-label="Discuss Hub" className="flex shrink-0 items-center gap-2">
-            {/* icon */}
+
             <img src={logo} alt="" className="h-8 w-8 object-contain dark:hidden" />
             <img src={logoDark} alt="" className="hidden h-8 w-8 object-contain dark:block" />
 
-            {/* text */}
             <img src={logoText} alt="" className="h-7 w-auto dark:hidden" />
             <img src={logoTextDark} alt="" className="hidden h-7 w-auto dark:block" />
           </Link>
@@ -74,7 +72,6 @@ export default function Navbar() {
           </ul>
         </div>
 
-        {/* Theme switch and buttons */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex rounded-full border border-line bg-subtle p-0.5">
             {themes.map(({ value, label, Icon }) => (
