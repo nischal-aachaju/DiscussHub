@@ -1,13 +1,15 @@
-
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Sun, Moon } from "lucide-react";
+import Button from "../ui/Button"
 import logoDark from "../../assets/images/logo.png";
 import logo from "../../assets/images/logo_dark.png";
 import logoTextDark from "../../assets/images/logo_text.png";
 import logoText from "../../assets/images/logo_text_dark.png";
+
 const links = [
-  { label: "Features", href: "#features" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "Features", to: "/#features" },
+  { label: "How it works", to: "/#how-it-works" },
 ];
 
 const themes = [
@@ -23,117 +25,85 @@ function getInitialTheme() {
   }
 }
 
-export default function Navbar({ theme, onThemeToggle }) {
-  const { user, logout } = useAuth();
-  const [error, setError] = useState("");
-  const [Profile, setProfile] = useState(false);
-  const profileRef = useRef(null);
+export default function Navbar() {
+  const [theme, setTheme] = useState(getInitialTheme);
 
-  async function handleLogout() {
-    setError("");
-    try {
-      await logout();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-  const myProfile = () => {
-    setProfile(!Profile)
-  }
+  // <Link> doesn't scroll to #sections by itself, so do it here
+  const { hash, key } = useLocation();
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (profileRef.current && !profileRef.current.contains(e.target)) {
-        setProfile(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [hash, key]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // storage blocked: the theme still works for this visit
+    }
+  }, [theme]);
 
   return (
-  <header className="navbar-shell">
-    <div className="flex items-center justify-between w-full h-16 px-4 mx-auto sm:px-8 md:px-16 lg:px-32">
-      {/* Logo */}
-      <Link
-        to="/"
-        className="flex items-center gap-1 text-xl font-bold tracking-tight text-brand-900 sm:gap-1.5"
-      >
-        <img className="h-6 sm:h-10" src={logo} alt="Discuss Hub logo" />
-        <img className="h-5 sm:h-6" src={logoText} alt="Discuss Hub" />
-      </Link>
+    <header className="w-full border-b border-line bg-surface">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        {/* Logo and links */}
+        <div className="flex items-center gap-8">
+          <Link to="/" aria-label="Discuss Hub" className="flex shrink-0 items-center gap-2">
+            {/* icon */}
+            <img src={logo} alt="" className="h-8 w-8 object-contain dark:hidden" />
+            <img src={logoDark} alt="" className="hidden h-8 w-8 object-contain dark:block" />
 
-      {/* Right section */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Theme switch */}
-        <div className="flex rounded-full border border-line bg-subtle p-0.5">
-          {themes.map(({ value, label, Icon }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setTheme(value)}
-              aria-label={label}
-              aria-pressed={theme === value}
-              className={`cursor-pointer rounded-full p-1.5 transition-colors ${
-                theme === value
-                  ? "bg-surface text-content shadow-sm"
-                  : "text-content-muted hover:text-content"
-              }`}
-            >
-              <Icon size={16} />
-            </button>
-          ))}
+            {/* text */}
+            <img src={logoText} alt="" className="h-7 w-auto dark:hidden" />
+            <img src={logoTextDark} alt="" className="hidden h-7 w-auto dark:block" />
+          </Link>
+
+          <ul className="hidden items-center gap-6 md:flex">
+            {links.map(({ label, to }) => (
+              <li key={label}>
+                <Link
+                  to={to}
+                  className="text-sm text-content-secondary transition-colors hover:text-content"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {user ? (
-          <div className="relative" ref={profileRef}>
-            <Button
-              variant="ghost"
-              className="rounded-3xl"
-              onClick={myProfile}
-            >
-              Hi, {user.name}
-            </Button>
-
-            {Profile && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-[#0d1017] p-4 text-white shadow-xl">
-                {/* User info */}
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center text-sm font-bold uppercase bg-blue-500 rounded-full h-11 w-11 shrink-0">
-                    {user.name?.charAt(0)}
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">
-                      {user.name}
-                    </p>
-                    <p className="text-xs text-gray-400 truncate">
-                      {user.email}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
+        {/* Theme switch and buttons */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex rounded-full border border-line bg-subtle p-0.5">
+            {themes.map(({ value, label, Icon }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setTheme(value)}
+                aria-label={label}
+                aria-pressed={theme === value}
+                className={`cursor-pointer rounded-full p-1.5 transition-colors ${
+                  theme === value
+                    ? "bg-surface text-content shadow-sm"
+                    : "text-content-muted hover:text-content"
+                }`}
+              >
+                <Icon size={16} />
+              </button>
+            ))}
           </div>
-        ) : (
-          <>
-            <Link
-              to="/login"
-              className="whitespace-nowrap rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-content transition-colors hover:bg-subtle"
-            >
-              Log in
-            </Link>
 
-            <Link
-              to="/register"
-              className="hidden whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-solid transition-colors hover:bg-primary-hover sm:block"
-            >
-              Get started
-            </Link>
-          </>
-        )}
-      </div>
-    </div>
-  </header>
-);
+          <Button to="/login" variant="outline">
+            Log in
+          </Button>
+          <Button to="/register" className="max-sm:hidden">
+            Get started
+          </Button>
+        </div>
+      </nav>
+    </header>
+  );
 }
 
