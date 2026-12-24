@@ -1,24 +1,42 @@
+import { Link } from "react-router-dom";
+
+const base =
+  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50";
+
 const variants = {
-  primary: "bg-blue-500 text-white hover:bg-blue-400",
-  outline: "border border-blue-500/60 text-blue-400 hover:bg-blue-500/10",
-  ghost: "text-gray-300 hover:bg-white/10",
-  light:"bg-[#161a23] text-white border border-white/10 hover:bg-[#1c212c]",
+  primary: "border-transparent bg-primary text-on-solid hover:bg-primary-hover",
+  outline: "border-line-strong bg-surface text-content hover:bg-subtle",
+  ghost: "border-transparent bg-subtle text-content hover:brightness-95 dark:hover:brightness-125",
+  danger: "border-transparent bg-danger text-on-solid hover:brightness-90",
 };
+
+const sizes = {
+  md: "h-10 px-4 text-sm",
+  lg: "h-12 px-6 text-base",
+};
+
 export default function Button({
-  as: Component = "button",
   variant = "primary",
+  size = "md",
+  to, // page inside the app: renders a React Router <Link>
+  type = "button",
   className = "",
   children,
   ...props
 }) {
+  const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
+
+  if (to) {
+    return (
+      <Link to={to} className={classes} {...props}>
+        {children}
+      </Link>
+    );
+  }
+
   return (
-    <Component
-      className={`cursor-pointer inline-flex min-h-10 items-center justify-center rounded-lg px-5
-text-base font-semibold transition-colors disabled:cursor-not-allowed
-disabled:opacity-60 ${variants[variant]} ${className}`}
-      {...props}
-    >
+    <button type={type} className={classes} {...props}>
       {children}
-    </Component>
+    </button>
   );
 }

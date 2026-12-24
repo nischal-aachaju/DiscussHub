@@ -1,13 +1,15 @@
-
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Sun, Moon } from "lucide-react";
+import Button from "../ui/Button"
 import logoDark from "../../assets/images/logo.png";
 import logo from "../../assets/images/logo_dark.png";
 import logoTextDark from "../../assets/images/logo_text.png";
 import logoText from "../../assets/images/logo_text_dark.png";
+
 const links = [
-  { label: "Features", href: "#features" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "Features", to: "/#features" },
+  { label: "How it works", to: "/#how-it-works" },
 ];
 
 const themes = [
@@ -26,6 +28,14 @@ function getInitialTheme() {
 export default function Navbar() {
   const [theme, setTheme] = useState(getInitialTheme);
 
+  // <Link> doesn't scroll to #sections by itself, so do it here
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [hash, key]);
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     try {
@@ -40,7 +50,7 @@ export default function Navbar() {
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         {/* Logo and links */}
         <div className="flex items-center gap-8">
-          <a href="/" aria-label="Discuss Hub" className="flex shrink-0 items-center gap-2">
+          <Link to="/" aria-label="Discuss Hub" className="flex shrink-0 items-center gap-2">
             {/* icon */}
             <img src={logo} alt="" className="h-8 w-8 object-contain dark:hidden" />
             <img src={logoDark} alt="" className="hidden h-8 w-8 object-contain dark:block" />
@@ -48,17 +58,17 @@ export default function Navbar() {
             {/* text */}
             <img src={logoText} alt="" className="h-7 w-auto dark:hidden" />
             <img src={logoTextDark} alt="" className="hidden h-7 w-auto dark:block" />
-          </a>
+          </Link>
 
           <ul className="hidden items-center gap-6 md:flex">
-            {links.map(({ label, href }) => (
+            {links.map(({ label, to }) => (
               <li key={label}>
-                <a
-                  href={href}
+                <Link
+                  to={to}
                   className="text-sm text-content-secondary transition-colors hover:text-content"
                 >
                   {label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -74,28 +84,23 @@ export default function Navbar() {
                 onClick={() => setTheme(value)}
                 aria-label={label}
                 aria-pressed={theme === value}
-                className={`cursor-pointer rounded-full p-1.5 transition-colors ${theme === value
-                  ? "bg-surface text-content shadow-sm"
-                  : "text-content-muted hover:text-content"
-                  }`}
+                className={`cursor-pointer rounded-full p-1.5 transition-colors ${
+                  theme === value
+                    ? "bg-surface text-content shadow-sm"
+                    : "text-content-muted hover:text-content"
+                }`}
               >
                 <Icon size={16} />
               </button>
             ))}
           </div>
 
-          <a
-            href="/login"
-            className="whitespace-nowrap rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-content transition-colors hover:bg-subtle"
-          >
+          <Button to="/login" variant="outline">
             Log in
-          </a>
-          <a
-            href="/register"
-            className="hidden whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-solid transition-colors hover:bg-primary-hover sm:block"
-          >
+          </Button>
+          <Button to="/register" className="max-sm:hidden">
             Get started
-          </a>
+          </Button>
         </div>
       </nav>
     </header>
