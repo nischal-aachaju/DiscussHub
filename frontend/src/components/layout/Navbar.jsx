@@ -51,35 +51,46 @@ export default function Navbar({ theme, onThemeToggle }) {
   }, []);
 
   return (
-    <header className="navbar-shell">
-      <div className="flex items-center justify-between w-full h-16 px-4 mx-auto sm:px-8 md:px-16 lg:px-32">
-        <Link to="/" className="flex items-center gap-1 text-xl font-bold tracking-tight text-brand-900 sm:gap-1.5">
-          <img className="h-6 sm:h-10" src={logo} alt="Discuss Hub logo" />
-          <img className="h-5 sm:h-6" src={logoText} alt="Discuss Hub" />
-        </Link>
+  <header className="navbar-shell">
+    <div className="flex items-center justify-between w-full h-16 px-4 mx-auto sm:px-8 md:px-16 lg:px-32">
+      {/* Logo */}
+      <Link
+        to="/"
+        className="flex items-center gap-1 text-xl font-bold tracking-tight text-brand-900 sm:gap-1.5"
+      >
+        <img className="h-6 sm:h-10" src={logo} alt="Discuss Hub logo" />
+        <img className="h-5 sm:h-6" src={logoText} alt="Discuss Hub" />
+      </Link>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onThemeToggle}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            aria-pressed={theme === "dark"}
-            className="theme-toggle"
-          >
-            <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
-            <span className="hidden sm:inline">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
-          </button>
-
-          {!user && (
-            <Link to="/login">
-              <Button className="sm:px-6">Get Started</Button>
-            </Link>
-          )}
+      {/* Right section */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        {/* Theme switch */}
+        <div className="flex rounded-full border border-line bg-subtle p-0.5">
+          {themes.map(({ value, label, Icon }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setTheme(value)}
+              aria-label={label}
+              aria-pressed={theme === value}
+              className={`cursor-pointer rounded-full p-1.5 transition-colors ${
+                theme === value
+                  ? "bg-surface text-content shadow-sm"
+                  : "text-content-muted hover:text-content"
+              }`}
+            >
+              <Icon size={16} />
+            </button>
+          ))}
         </div>
 
-        {user && (
+        {user ? (
           <div className="relative" ref={profileRef}>
-            <Button variant="ghost" className="rounded-8xl " onClick={myProfile}>
+            <Button
+              variant="ghost"
+              className="rounded-3xl"
+              onClick={myProfile}
+            >
               Hi, {user.name}
             </Button>
 
@@ -90,47 +101,39 @@ export default function Navbar({ theme, onThemeToggle }) {
                   <div className="flex items-center justify-center text-sm font-bold uppercase bg-blue-500 rounded-full h-11 w-11 shrink-0">
                     {user.name?.charAt(0)}
                   </div>
+
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">{user.name}</p>
-                    <p className="text-xs text-gray-400 truncate">{user.email}</p>
+                    <p className="text-sm font-semibold truncate">
+                      {user.name}
+                    </p>
+                    <p className="text-xs text-gray-400 truncate">
+                      {user.email}
+                    </p>
                   </div>
                 </div>
-
-        {/* Theme switch and buttons */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex rounded-full border border-line bg-subtle p-0.5">
-            {themes.map(({ value, label, Icon }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setTheme(value)}
-                aria-label={label}
-                aria-pressed={theme === value}
-                className={`cursor-pointer rounded-full p-1.5 transition-colors ${theme === value
-                  ? "bg-surface text-content shadow-sm"
-                  : "text-content-muted hover:text-content"
-                  }`}
-              >
-                <Icon size={16} />
-              </button>
-            ))}
+              </div>
+            )}
           </div>
+        ) : (
+          <>
+            <Link
+              to="/login"
+              className="whitespace-nowrap rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-content transition-colors hover:bg-subtle"
+            >
+              Log in
+            </Link>
 
-          <a
-            href="/login"
-            className="whitespace-nowrap rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-content transition-colors hover:bg-subtle"
-          >
-            Log in
-          </a>
-          <a
-            href="/register"
-            className="hidden whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-solid transition-colors hover:bg-primary-hover sm:block"
-          >
-            Get started
-          </a>
-        </div>
-      </nav>
-    </header>
-  );
+            <Link
+              to="/register"
+              className="hidden whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-solid transition-colors hover:bg-primary-hover sm:block"
+            >
+              Get started
+            </Link>
+          </>
+        )}
+      </div>
+    </div>
+  </header>
+);
 }
 
