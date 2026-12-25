@@ -1,3 +1,109 @@
+// import { useState } from "react";
+// import { Link, useNavigate } from "react-router-dom";
+// import AuthCard from "../components/auth/AuthCard";
+// import Alert from "../components/ui/Alert";
+// import Input from "../components/ui/Input";
+// import PasswordInput from "../components/ui/PasswordInput";
+// import Button from "../components/ui/Button";
+// import { useAuth } from "../hooks/useAuth";
+// import { validateRegister } from "../utils/Validators";
+// export default function Register() {
+//   const { register } = useAuth();
+//   const navigate = useNavigate();
+//   const [form, setForm] = useState({
+//     name: "",
+//     email: "",
+//     password: "",
+//     confirmPassword: "",
+//   });
+//   const [errors, setErrors] = useState({});
+//   const [serverError, setServerError] = useState("");
+//   const [submitting, setSubmitting] = useState(false);
+//   function handleChange(e) {
+//     setForm({ ...form, [e.target.name]: e.target.value });
+//   }
+//   async function handleSubmit(e) {
+//     e.preventDefault();
+//     setServerError("");
+//     const nextErrors = validateRegister(form);
+//     setErrors(nextErrors);
+//     if (Object.keys(nextErrors).length > 0) return;
+//     setSubmitting(true);
+//     try {
+//       await register({
+//         name: form.name.trim(),
+//         email: form.email.trim(),
+//         password: form.password,
+//       });
+//       navigate("/login", { state: { registered: true } });
+//     } catch (error) {
+//       setServerError(error.message);
+//     } finally {
+//       setSubmitting(false);
+//     }
+//   }
+//   return (
+//     <AuthCard
+//       title="Create your account"
+//       subtitle="Join Discuss Hub in under a minute"
+//       footer={
+//         <>
+//           Already have an account?{" "}
+//           <Link to="/login" className="font-semibold text-blue-400 hover:text-blue-300">
+//             Log in
+//           </Link>
+//         </>
+//       }
+//     >
+//       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+//         <Alert>{serverError}</Alert>
+//         <Input
+//           id="name"
+//           name="name"
+//           label="Full name"
+//           placeholder="Your name"
+//           autoComplete="name"
+//           value={form.name}
+//           onChange={handleChange}
+//           error={errors.name}
+//         />
+//         <Input
+//           id="email"
+//           name="email"
+//           type="email"
+//           label="Email"
+//           placeholder="you@example.com"
+//           autoComplete="email"
+//           value={form.email}
+//           onChange={handleChange}
+//           error={errors.email}
+//         />
+//         <PasswordInput
+//           id="password"
+//           name="password"
+//           label="Password"
+//           autoComplete="new-password"
+//           value={form.password}
+//           onChange={handleChange}
+//           error={errors.password}
+//         />
+//         <PasswordInput
+//           id="confirmPassword"
+//           name="confirmPassword"
+//           label="Confirm password"
+//           autoComplete="new-password"
+//           value={form.confirmPassword}
+//           onChange={handleChange}
+//           error={errors.confirmPassword}
+//         />
+//         <Button type="submit" className="w-full" disabled={submitting}>
+//           {submitting ? "Creating account..." : "Create account"}
+//         </Button>
+//       </form>
+//     </AuthCard>
+//   );
+// }
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
@@ -7,25 +113,33 @@ import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
 import { validateRegister } from "../utils/Validators";
+
+const linkClasses = "font-medium text-primary-fg hover:underline";
+
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
+  const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setServerError("");
     const nextErrors = validateRegister(form);
+    if (!agreed) nextErrors.terms = "Please accept the Terms and Privacy Policy.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     setSubmitting(true);
@@ -42,14 +156,17 @@ export default function Register() {
       setSubmitting(false);
     }
   }
+
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Join Discuss Hub in under a minute"
+      subtitle="Start a group or join one in minutes."
+      heading="Start a group in under a minute."
+      text="Create a private space, invite your people, then talk, sketch and decide together."
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-blue-400 hover:text-blue-300">
+          <Link to="/login" className={linkClasses}>
             Log in
           </Link>
         </>
@@ -61,7 +178,7 @@ export default function Register() {
           id="name"
           name="name"
           label="Full name"
-          placeholder="Your name"
+          placeholder="Your full name"
           autoComplete="name"
           value={form.name}
           onChange={handleChange}
@@ -78,24 +195,48 @@ export default function Register() {
           onChange={handleChange}
           error={errors.email}
         />
-        <PasswordInput
-          id="password"
-          name="password"
-          label="Password"
-          autoComplete="new-password"
-          value={form.password}
-          onChange={handleChange}
-          error={errors.password}
-        />
+        <div>
+          <PasswordInput
+            id="password"
+            name="password"
+            label="Password"
+            placeholder="Create a password"
+            autoComplete="new-password"
+            value={form.password}
+            onChange={handleChange}
+            error={errors.password}
+          />
+          <p className="mt-1.5 text-xs text-content-muted">
+            At least 8 characters, including a number
+          </p>
+        </div>
         <PasswordInput
           id="confirmPassword"
           name="confirmPassword"
           label="Confirm password"
+          placeholder="Repeat your password"
           autoComplete="new-password"
           value={form.confirmPassword}
           onChange={handleChange}
           error={errors.confirmPassword}
         />
+
+        <div>
+          <label className="flex items-center gap-2 text-sm text-content-secondary">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="h-4 w-4 shrink-0 accent-primary"
+            />
+            <span>
+              I agree to the <Link to="/terms" target="_blank" className={linkClasses}>Terms</Link> and{" "}
+              <Link to="/privacy" target="_blank" className={linkClasses}>Privacy Policy</Link>
+            </span>
+          </label>
+          {errors.terms && <p className="mt-1.5 text-sm text-danger-fg">{errors.terms}</p>}
+        </div>
+
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Creating account..." : "Create account"}
         </Button>
