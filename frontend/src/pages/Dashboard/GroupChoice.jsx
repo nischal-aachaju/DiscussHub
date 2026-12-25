@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { LogIn, Plus } from "lucide-react";
 
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
@@ -42,7 +43,7 @@ export default function GroupChoice() {
 
   const handleJoin = (e) => {
     e.preventDefault();
-     const errors = {};
+    const errors = {};
     const trimmedGroupId = groupId.trim();
 
     if (!trimmedGroupId) errors.groupId = "Group ID is required.";
@@ -59,17 +60,20 @@ export default function GroupChoice() {
   };
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-primary-background px-4 py-8 text-white sm:px-8 sm:py-12 lg:px-16">
+    <div className="min-h-[calc(100dvh-4rem)] bg-page px-4 py-8 text-content sm:px-8 sm:py-12 lg:px-16">
       <div className="mx-auto w-full max-w-5xl">
-        <h1 className="text-2xl font-bold sm:text-3xl">Where do you want to go?</h1>
-        <p className="mt-1 text-xs text-gray-400 sm:text-sm">
+        <h1 className="text-center text-2xl font-bold sm:text-3xl">Where do you want to go?</h1>
+        <p className="mt-2 text-center text-xs text-content-secondary sm:text-sm">
           Create a new community or join one with an invite code.
         </p>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:gap-8">
-          <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-5 sm:p-8">
-            <h2 className="text-lg font-semibold sm:text-xl">Create a group</h2>
-            <p className="mt-1 text-xs text-gray-400 sm:text-sm">
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-bg text-primary-fg">
+              <Plus size={20} aria-hidden="true" />
+            </span>
+            <h2 className="mt-5 text-lg font-semibold">Create a group</h2>
+            <p className="mt-1 text-xs text-content-secondary sm:text-sm">
               Start a private space for your team or community.
             </p>
             <form onSubmit={handleCreate} noValidate className="mt-6 space-y-4">
@@ -81,14 +85,17 @@ export default function GroupChoice() {
                 value={createForm.description} onChange={handleCreateChange} error={createErrors.description} />
               <Button type="submit" variant="primary" className="mt-4 w-full" disabled={pending}>{pending ? "Creating..." : "Create group"}</Button>
             </form>
-            <p className="mt-4 text-[11px] text-gray-500 sm:text-xs">
+            <p className="mt-4 text-center text-[11px] text-content-muted sm:text-xs">
               You can invite members after creating the group.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-5 sm:p-8">
-            <h2 className="text-lg font-semibold sm:text-xl">Join a group</h2>
-            <p className="mt-1 text-xs text-gray-400 sm:text-sm">
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-bg text-primary-fg">
+              <LogIn size={20} aria-hidden="true" />
+            </span>
+            <h2 className="mt-5 text-lg font-semibold">Join a group</h2>
+            <p className="mt-1 text-xs text-content-secondary sm:text-sm">
               Enter the group ID shared by an admin.
             </p>
             <form onSubmit={handleJoin} noValidate className="mt-6 space-y-4">
@@ -96,15 +103,9 @@ export default function GroupChoice() {
                 value={groupId}
                 onChange={(e) => { setGroupId(e.target.value); setJoinErrors((prev) => ({ ...prev, groupId: "", form: "" })); }}
                 error={joinErrors.groupId} />
-              <Button type="submit" variant="light" className="mt-4 w-full" disabled={pending}>{pending ? "Joining..." : "Join group"}</Button>
+              <Button type="submit" variant="outline" className="mt-4 w-full" disabled={pending}>{pending ? "Joining..." : "Join group"}</Button>
             </form>
             {joinErrors.form && <p role="alert" className="mt-3 text-sm text-danger-fg">{joinErrors.form}</p>}
-            <div className="mt-4 rounded-xl bg-[#161a23] p-4">
-              <p className="text-xs font-semibold sm:text-sm">Invite links</p>
-              <p className="mt-1 text-[11px] text-gray-500 sm:text-xs">
-                Admins can also send a one-click invite.
-              </p>
-            </div>
           </div>
         </div>
         {formError && <div className="mt-4"><Alert>{formError}</Alert></div>}

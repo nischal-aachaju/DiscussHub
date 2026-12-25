@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Sun, Moon } from "lucide-react";
-import Button from "../ui/Button"
+import Button from "../ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 import logoDark from "../../assets/images/logo.png";
 import logo from "../../assets/images/logo_dark.png";
 import logoTextDark from "../../assets/images/logo_text.png";
@@ -27,6 +28,8 @@ function getInitialTheme() {
 
 export default function Navbar() {
   const [theme, setTheme] = useState(getInitialTheme);
+  const { user, loading } = useAuth();
+  const displayName = user?.name?.trim() || "User";
 
   const { hash, key } = useLocation();
   useEffect(() => {
@@ -58,18 +61,20 @@ export default function Navbar() {
             <img src={logoTextDark} alt="" className="hidden h-7 w-auto dark:block" />
           </Link>
 
-          <ul className="hidden items-center gap-6 md:flex">
-            {links.map(({ label, to }) => (
-              <li key={label}>
-                <Link
-                  to={to}
-                  className="text-sm text-content-secondary transition-colors hover:text-content"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {!user && (
+            <ul className="hidden items-center gap-6 md:flex">
+              {links.map(({ label, to }) => (
+                <li key={label}>
+                  <Link
+                    to={to}
+                    className="text-sm text-content-secondary transition-colors hover:text-content"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -92,15 +97,36 @@ export default function Navbar() {
             ))}
           </div>
 
-          <Button to="/login" variant="outline">
-            Log in
-          </Button>
-          <Button to="/register" className="max-sm:hidden">
-            Get started
-          </Button>
+          {!loading && user && (
+            <Link
+              to="/dashboard"
+              aria-label={`My profile: ${displayName}`}
+              className="flex items-center gap-2 rounded-full border border-line p-1 transition-colors hover:bg-subtle sm:pr-3"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-solid"
+              >
+                {displayName.charAt(0).toUpperCase()}
+              </span>
+              <span className="max-w-32 truncate text-sm font-medium text-content max-sm:hidden">
+                {displayName}
+              </span>
+            </Link>
+          )}
+
+          {!loading && !user && (
+            <>
+              <Button to="/login" variant="outline">
+                Log in
+              </Button>
+              <Button to="/register" className="max-sm:hidden">
+                Get started
+              </Button>
+            </>
+          )}
         </div>
       </nav>
     </header>
   );
 }
-
