@@ -8,6 +8,7 @@ const variants = {
   outline: "border-line-strong bg-surface text-content hover:bg-subtle",
   ghost: "border-transparent bg-subtle text-content hover:brightness-95 dark:hover:brightness-125",
   danger: "border-transparent bg-danger text-on-solid hover:brightness-90",
+  light: "border-transparent bg-white text-slate-900 hover:bg-slate-100",
 };
 
 const sizes = {

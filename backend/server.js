@@ -59,6 +59,14 @@ async function start() {
                 process.exit(0);
             });
         }
+        server.on("error", (error) => {
+            if (error.code === "EADDRINUSE") {
+                console.error(`Port ${PORT} is already in use. The backend may already be running; stop that process or set a different PORT.`);
+            } else {
+                console.error("Could not start the HTTP server:", error.message);
+            }
+            process.exit(1);
+        });
         server.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);
         })

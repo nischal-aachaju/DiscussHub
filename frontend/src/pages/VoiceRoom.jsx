@@ -6,7 +6,6 @@ import ChatPanel from "../components/room/ChatPanel";
 import MemberList from "../components/room/MemberList";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
-import ThemeToggle from "../components/ui/ThemeToggle";
 import { getGroup } from "../api/groups";
 import { useVoiceRoom } from "../hooks/useVoiceRoom";
 import logoForDark from "../assets/images/logo.png";
@@ -19,7 +18,7 @@ const panels = [
 ];
 
 export default function VoiceRoom() {
-  const code = useParams().code.toUpperCase();
+  const code = (useParams().code || "").toUpperCase();
   const location = useLocation();
   const navigate = useNavigate();
   const room = useVoiceRoom(code);
@@ -99,7 +98,6 @@ export default function VoiceRoom() {
           </span>
         </Link>
         <div className="flex items-center gap-3">
-          <ThemeToggle />
           <Button onClick={copyInvite}>{copied ? "Link copied" : "Invite members"}</Button>
         </div>
       </header>

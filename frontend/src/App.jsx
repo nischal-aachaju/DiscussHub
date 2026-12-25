@@ -9,6 +9,8 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import ForgotPassword from "./pages/ForgotPassword";
 import Home from "./pages/Home";
 import TermsAndConditions from "./pages/TermsAndConditions";
+import VoiceRoom from "./pages/VoiceRoom";
+import Invite from "./pages/Invite";
 
 export default function App() {
   return (
@@ -23,6 +25,8 @@ export default function App() {
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/room/:code" element={<VoiceRoom />} />
+          <Route path="/join/:code" element={<Invite />} />
         </Route>  
         <Route element={<ProtectedRoute adminOnly />}>
           <Route path="/admin" element={<Dashboard admin />} />

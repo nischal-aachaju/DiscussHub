@@ -1,14 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
+import Alert from "../../components/ui/Alert";
+import { createGroup, getGroups, joinGroup } from "../../api/groups";
 
 export default function GroupChoice() {
   const [createForm, setCreateForm] = useState({ name: "", description: "" });
   const [createErrors, setCreateErrors] = useState({});
   const [groupId, setGroupId] = useState("");
-  const [name, setName] = useState("")
   const [joinErrors, setJoinErrors] = useState({});
+  const [groups, setGroups] = useState([]);
+  const [pending, setPending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const navigate = useNavigate();
+  useEffect(() => { getGroups().then((data) => setGroups(data.groups)).catch((error) => setFormError(error.message)); }, []);
   const handleCreateChange = (e) => {
     const { name, value } = e.target;
     setCreateForm((prev) => ({ ...prev, [name]: value }));
@@ -26,17 +33,17 @@ export default function GroupChoice() {
       errors.description = "Description must be 120 characters or less.";
     setCreateErrors(errors);
     if (Object.keys(errors).length) return;
-    // TODO: create group API
+    setPending(true);
+    createGroup({ name, description: createForm.description.trim() })
+      .then(({ group }) => navigate(`/room/${group.code}`, { state: { autoJoin: true } }))
+      .catch((error) => setFormError(error.message))
+      .finally(() => setPending(false));
   };
 
   const handleJoin = (e) => {
     e.preventDefault();
      const errors = {};
-    const trimmedName = name.trim();
     const trimmedGroupId = groupId.trim();
-
-    if (!trimmedName) errors.name = "Name is required.";
-    else if (trimmedName.length < 2) errors.name = "Name must be at least 2 characters.";
 
     if (!trimmedGroupId) errors.groupId = "Group ID is required.";
     else if (!/^GROUP-[A-Z0-9]{4,}$/i.test(trimmedGroupId)) {
@@ -45,8 +52,10 @@ export default function GroupChoice() {
 
     setJoinErrors(errors);
     if (Object.keys(errors).length) return;
-    setJoinErrors({ form: "Joining groups is not available yet." });
-    // TODO: join group API
+    setPending(true);
+    joinGroup(trimmedGroupId).then(({ group }) => navigate(`/room/${group.code}`, { state: { autoJoin: true } }))
+      .catch((error) => setJoinErrors({ form: error.message }))
+      .finally(() => setPending(false));
   };
 
   return (
@@ -70,7 +79,7 @@ export default function GroupChoice() {
               <Input id="groupDesc" name="description" label="Short description"
                 placeholder="What is this group about?"
                 value={createForm.description} onChange={handleCreateChange} error={createErrors.description} />
-              <Button type="submit" variant="primary" className="mt-4 w-full">Create group</Button>
+              <Button type="submit" variant="primary" className="mt-4 w-full" disabled={pending}>{pending ? "Creating..." : "Create group"}</Button>
             </form>
             <p className="mt-4 text-[11px] text-gray-500 sm:text-xs">
               You can invite members after creating the group.
@@ -83,17 +92,13 @@ export default function GroupChoice() {
               Enter the group ID shared by an admin.
             </p>
             <form onSubmit={handleJoin} noValidate className="mt-6 space-y-4">
-              <Input id="name" name="name" label="Name" placeholder="Enter name "
-                value={name}
-                onChange={(e) => { setName(e.target.value); setJoinErrors((prev) => ({ ...prev, name: "", form: "" })); }}
-                error={joinErrors.name} />
               <Input id="groupId" name="groupId" label="Group ID" placeholder="GROUP-1234"
                 value={groupId}
                 onChange={(e) => { setGroupId(e.target.value); setJoinErrors((prev) => ({ ...prev, groupId: "", form: "" })); }}
                 error={joinErrors.groupId} />
-              <Button type="submit" variant="light" className="mt-4 w-full">Join group</Button>
+              <Button type="submit" variant="light" className="mt-4 w-full" disabled={pending}>{pending ? "Joining..." : "Join group"}</Button>
             </form>
-            {joinErrors.form && <p role="status" className="mt-3 text-sm text-gray-400">{joinErrors.form}</p>}
+            {joinErrors.form && <p role="alert" className="mt-3 text-sm text-danger-fg">{joinErrors.form}</p>}
             <div className="mt-4 rounded-xl bg-[#161a23] p-4">
               <p className="text-xs font-semibold sm:text-sm">Invite links</p>
               <p className="mt-1 text-[11px] text-gray-500 sm:text-xs">
@@ -102,6 +107,11 @@ export default function GroupChoice() {
             </div>
           </div>
         </div>
+        {formError && <div className="mt-4"><Alert>{formError}</Alert></div>}
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold">Your groups</h2>
+          {groups.length ? <div className="mt-3 grid gap-3 sm:grid-cols-2">{groups.map((group) => <button type="button" key={group.code} onClick={() => navigate(`/room/${group.code}`)} className="rounded-xl border border-line bg-surface p-4 text-left hover:border-primary"><span className="block font-semibold">{group.name}</span><span className="mt-1 block text-xs text-content-muted">{group.code} · {group.memberCount} members</span></button>)}</div> : <p className="mt-2 text-sm text-content-muted">You haven’t joined a group yet.</p>}
+        </section>
       </div>
     </div>
   );
