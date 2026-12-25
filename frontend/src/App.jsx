@@ -17,23 +17,25 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route element={<GuestRoute />}>
-        <Route path="/" element={<Home/>}/>
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/forgotpassword" element={<ForgotPassword/>} />
-          <Route path="/TermsAndConditions" element={<TermsAndConditions/>}/>
+          <Route path="/forgotpassword" element={<ForgotPassword />} />
+          <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
         </Route>
+      </Route>
+      <Route element={<Layout />}>
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/room/:code" element={<VoiceRoom />} />
           <Route path="/join/:code" element={<Invite />} />
-        </Route>  
+        </Route>
         <Route element={<ProtectedRoute adminOnly />}>
           <Route path="/admin" element={<Dashboard admin />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
-      
+
     </Routes>
   );
 }

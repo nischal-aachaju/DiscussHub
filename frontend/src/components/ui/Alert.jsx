@@ -1,5 +1,5 @@
 const styles = {
-  error: "bg-danger-bg text-danger-fg text-yellow-500",
+  error: "bg-danger-bg text-danger-fg ",
   success: "bg-success-bg text-success-fg",
 };
 

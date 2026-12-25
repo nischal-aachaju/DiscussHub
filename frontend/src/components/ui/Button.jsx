@@ -8,10 +8,12 @@ const variants = {
   outline: "border-line-strong bg-surface text-content hover:bg-subtle",
   ghost: "border-transparent bg-subtle text-content hover:brightness-95 dark:hover:brightness-125",
   danger: "border-transparent bg-danger text-on-solid hover:brightness-90",
-  light: "border-transparent bg-white text-slate-900 hover:bg-slate-100",
+  link: "border-transparent bg-transparent text-primary-fg hover:bg-primary-bg",
+  dangerLink: "border-transparent bg-transparent text-danger-fg hover:bg-danger-bg",
 };
 
 const sizes = {
+  sm: "h-8 px-3 text-xs",
   md: "h-10 px-4 text-sm",
   lg: "h-12 px-6 text-base",
 };

@@ -28,7 +28,7 @@ function getInitialTheme() {
 
 export default function Navbar() {
   const [theme, setTheme] = useState(getInitialTheme);
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin } = useAuth();
   const displayName = user?.name?.trim() || "User";
 
   const { hash, key } = useLocation();
@@ -98,10 +98,11 @@ export default function Navbar() {
           </div>
 
           {!loading && user && (
-            <Link
-              to="/dashboard"
-              aria-label={`My profile: ${displayName}`}
-              className="flex items-center gap-2 rounded-full border border-line p-1 transition-colors hover:bg-subtle sm:pr-3"
+            <Button
+              to={isAdmin ? "/admin" : "/dashboard"}
+              variant="outline"
+              aria-label={`${isAdmin ? "Admin dashboard" : "My profile"}: ${displayName}`}
+              className="rounded-full! pl-1 pr-1 sm:pr-3"
             >
               <span
                 aria-hidden="true"
@@ -109,10 +110,13 @@ export default function Navbar() {
               >
                 {displayName.charAt(0).toUpperCase()}
               </span>
-              <span className="max-w-32 truncate text-sm font-medium text-content max-sm:hidden">
-                {displayName}
-              </span>
-            </Link>
+              <span className="max-w-32 truncate max-sm:hidden">{displayName}</span>
+              {isAdmin && (
+                <span className="rounded-full bg-primary-bg px-2 py-0.5 text-xs text-primary-fg max-sm:hidden">
+                  Admin
+                </span>
+              )}
+            </Button>
           )}
 
           {!loading && !user && (
