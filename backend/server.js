@@ -1,7 +1,10 @@
+import http from "node:http";
 import express from "express";
 import cookieParser from "cookie-parser";
 import { initDb } from './src/config/initDb.js';
 import authRoutes from './src/routes/authRoutes.js'
+import groupRoutes from './src/routes/groupRoutes.js';
+import { attachRealtime } from './src/socket/index.js';
 import { notFound } from './src/middleware/notFound.js';
 import { errorHandler } from './src/middleware/errorHandler.js';
 import cors from "cors"
@@ -21,6 +24,7 @@ app.use((req, res, next) => {
 });
 
 app.use('/api/auth', authRoutes)
+app.use('/api/groups', groupRoutes)
 
 app.get("/", (req, res) => {
     res.send("Discuss Hub")
@@ -46,7 +50,16 @@ async function start() {
     try {
 
         await initDb();
-        app.listen(PORT, () => {
+        const server = http.createServer(app);
+        const realtime = attachRealtime(server);
+        // save unsaved drawings before the server stops
+        for (const signal of ["SIGINT", "SIGTERM"]) {
+            process.once(signal, async () => {
+                await realtime.saveAll();
+                process.exit(0);
+            });
+        }
+        server.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);
         })
     } catch (error) {

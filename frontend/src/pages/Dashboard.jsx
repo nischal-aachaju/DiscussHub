@@ -30,4 +30,4 @@ export default function Dashboard({ admin = false }) {
       {account && (admin ? <AdminGroups /> : <GroupChoice />)}
     </>
   );
-}
+} 
