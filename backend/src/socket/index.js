@@ -21,6 +21,10 @@ export function attachRealtime(server) {
 
   const rooms = new Map(); // groupId -> { peers, elements, timer, ready }
   const channel = (groupId) => `group:${groupId}`;
+  const broadcastCount = (groupId) => {
+    const count = rooms.get(groupId)?.peers.size ?? 0;
+    io.to(channel(groupId)).emit("room:count", count);
+  };
 
   async function openRoom(groupId) {
     let room = rooms.get(groupId);
@@ -56,6 +60,7 @@ export function attachRealtime(server) {
     if (!room) return;
     room.peers.delete(socket.id);
     io.to(channel(groupId)).emit("peer:left", { socketId: socket.id });
+    broadcastCount(groupId);
     if (room.peers.size === 0) {
       saveRoom(groupId).then(() => {
         if (room.peers.size === 0 && !room.timer) rooms.delete(groupId);
@@ -78,6 +83,14 @@ export function attachRealtime(server) {
   io.on("connection", (socket) => {
     const { user } = socket.data;
     const currentRoom = () => rooms.get(socket.data.groupId);
+
+    socket.on("room:count:get", async (code, reply) => {
+      if (typeof reply !== "function") return;
+      const group = await Group.findMemberGroup(String(code ?? "").toUpperCase(), user.id);
+      if (!group) return reply({ error: "You are not a member of this group." });
+      socket.join(channel(group.id));
+      reply({ count: rooms.get(group.id)?.peers.size ?? 0 });
+    });
 
     socket.on("room:join", async (payload, reply) => {
       if (typeof reply !== "function") return;
@@ -114,6 +127,7 @@ export function attachRealtime(server) {
         socket.data.groupId = group.id;
         socket.join(channel(group.id));
         socket.to(channel(group.id)).emit("peer:joined", self);
+        broadcastCount(group.id);
 
         const messages = await Group.recentMessages(group.id);
         reply({

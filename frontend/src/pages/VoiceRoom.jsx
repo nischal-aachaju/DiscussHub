@@ -61,7 +61,6 @@ export default function VoiceRoom() {
 
   const { group, members } = details;
   const inRoom = Boolean(room.socket); // stays true while reconnecting
-  const people = Object.keys(room.peers).length + (inRoom ? 1 : 0);
   async function copyInvite() {
     const link = `${window.location.origin}/join/${group.code}`;
     try {
@@ -124,7 +123,7 @@ export default function VoiceRoom() {
             <h1 className="text-lg font-bold">Voice Center</h1>
             <p className="mt-4 flex items-center justify-between rounded-lg bg-primary-bg px-3 py-2 text-sm text-primary-fg">
               <span className="flex items-center gap-2"><Mic size={15} /> Voice room</span>
-              <span>{people}</span>
+              <span>{room.roomCount}</span>
             </p>
             <p className="mt-2 text-xs text-content-muted">Group ID: {group.code}</p>
             <MemberList members={members} self={inRoom ? room.self : null} peers={room.peers}

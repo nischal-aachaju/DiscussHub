@@ -34,10 +34,21 @@ export function useVoiceRoom(code) {
   const [peers, setPeers] = useState({});
   const [streams, setStreams] = useState({});
   const [messages, setMessages] = useState([]);
+  const [roomCount, setRoomCount] = useState(0);
 
   const sessionRef = useRef(null);
   const sceneRef = useRef(new Map()); // latest drawing received from the server
   const boardListenerRef = useRef(null);
+
+  useEffect(() => {
+    const presence = io(SERVER_URL, { withCredentials: true });
+    const refresh = () => presence.emit("room:count:get", code, (reply) => {
+      if (!reply?.error) setRoomCount(reply.count);
+    });
+    presence.on("connect", refresh);
+    presence.on("room:count", setRoomCount);
+    return () => presence.disconnect();
+  }, [code]);
 
   const leave = useCallback((message = "") => {
     const session = sessionRef.current;
@@ -194,7 +205,7 @@ export function useVoiceRoom(code) {
   useEffect(() => () => leave(), [leave]);
 
   return {
-    status, error, micError, muted, socket, self, peers, streams, messages,
+    status, error, micError, muted, socket, self, peers, streams, messages, roomCount,
     sceneRef, boardListenerRef, join, leave, toggleMute, sendMessage, hostAction,
   };
 }
