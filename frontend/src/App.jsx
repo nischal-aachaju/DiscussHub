@@ -13,6 +13,7 @@ import VoiceRoom from "./pages/VoiceRoom";
 import Invite from "./pages/Invite";
 import Profile from "./pages/Profile";
 import GroupFiles from "./pages/GroupFiles";
+import GroupNotes from "./pages/GroupNotes";
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/room/:code" element={<VoiceRoom />} />
           <Route path="/join/:code" element={<Invite />} />
           <Route path="/groups/:code/files" element={<GroupFiles />} />
+          <Route path="/groups/:code/notes" element={<GroupNotes />} />
         </Route>
         <Route element={<ProtectedRoute adminOnly />}>
           <Route path="/admin" element={<Dashboard admin />} />

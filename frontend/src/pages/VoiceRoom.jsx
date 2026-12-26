@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Mic, MicOff } from "lucide-react";
+import { Mic, MicOff, NotebookPen } from "lucide-react";
 import Board from "../components/room/Board";
 import ChatPanel from "../components/room/ChatPanel";
 import MemberList from "../components/room/MemberList";
@@ -97,6 +97,7 @@ export default function VoiceRoom() {
           </span>
         </Link>
         <div className="flex items-center gap-3">
+          <Button variant="outline" to={`/groups/${encodeURIComponent(group.code)}/notes`}><NotebookPen size={16} /> Remind me</Button>
           <Button onClick={copyInvite}>{copied ? "Link copied" : "Invite members"}</Button>
         </div>
       </header>

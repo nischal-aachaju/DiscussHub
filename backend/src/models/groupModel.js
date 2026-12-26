@@ -48,6 +48,16 @@ export async function createGroupTables() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS group_notes (
+        id SERIAL PRIMARY KEY,
+        group_id INTEGER NOT NULL REFERENCES chat_groups(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        body VARCHAR(2000) NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
     await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_id INTEGER REFERENCES group_files(id) ON DELETE SET NULL");
     await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_name VARCHAR(255)");
     await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_path TEXT");
@@ -66,7 +76,7 @@ export async function createGroupTables() {
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function newCode() {
   let code = "";
-  for (let i = 0; i < 8; i++) code += ALPHABET[randomInt(ALPHABET.length)];
+  for (let i = 0; i < 6; i++) code += ALPHABET[randomInt(ALPHABET.length)];
   return `GROUP-${code}`;
 }
 
@@ -184,6 +194,48 @@ export async function deleteGroupFile(groupId, fileId) {
   const { rows } = await pool.query(
     "DELETE FROM group_files WHERE group_id = $1 AND id = $2 RETURNING storage_path",
     [groupId, fileId],
+  );
+  return rows[0];
+}
+
+const NOTE_COLUMNS = `n.id, n.group_id AS "groupId", n.user_id AS "userId",
+  n.body, n.created_at AS "createdAt", n.updated_at AS "updatedAt", u.name AS "userName"`;
+
+export async function listGroupNotes(groupId) {
+  const { rows } = await pool.query(
+    `SELECT ${NOTE_COLUMNS} FROM group_notes n JOIN users u ON u.id = n.user_id
+     WHERE n.group_id = $1 ORDER BY n.created_at DESC`, [groupId],
+  );
+  return rows;
+}
+
+export async function createGroupNote(groupId, userId, body) {
+  const { rows } = await pool.query(
+    `INSERT INTO group_notes (group_id, user_id, body) VALUES ($1, $2, $3) RETURNING id`,
+    [groupId, userId, body],
+  );
+  return findGroupNote(groupId, rows[0].id);
+}
+
+export async function findGroupNote(groupId, noteId) {
+  const { rows } = await pool.query(
+    `SELECT ${NOTE_COLUMNS} FROM group_notes n JOIN users u ON u.id = n.user_id
+     WHERE n.group_id = $1 AND n.id = $2`, [groupId, noteId],
+  );
+  return rows[0];
+}
+
+export async function updateGroupNote(groupId, noteId, body) {
+  const { rows } = await pool.query(
+    `UPDATE group_notes SET body = $3, updated_at = NOW()
+     WHERE group_id = $1 AND id = $2 RETURNING id`, [groupId, noteId, body],
+  );
+  return rows[0] ? findGroupNote(groupId, rows[0].id) : null;
+}
+
+export async function deleteGroupNote(groupId, noteId) {
+  const { rows } = await pool.query(
+    "DELETE FROM group_notes WHERE group_id = $1 AND id = $2 RETURNING id", [groupId, noteId],
   );
   return rows[0];
 }
