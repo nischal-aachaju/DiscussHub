@@ -76,6 +76,9 @@ router.put("/avatar", upload, async (req, res) => {
 });
 
 router.delete("/avatar", async (req, res) => {
+  if (req.user.role !== "admin") {
+    throw new AppError("Regular users must keep a profile picture", 403);
+  }
   const user = await setAvatar(req.user.id, null);
   await removeFile(req.user.avatar_path);
   res.json({ message: "Profile picture removed", user });
