@@ -27,6 +27,11 @@ export async function mine(req, res) {
   res.json({ groups: await Group.listUserGroups(req.user.id) });
 }
 
+export async function all(req, res) {
+  const groups = await Group.listAllGroups();
+  res.json({ groups, stats: { totalGroups: groups.length, totalMembers: groups.reduce((sum, group) => sum + group.members, 0) } });
+}
+
 // What someone sees from an invite link, before joining
 export async function invite(req, res) {
   const group = await Group.findGroupByCode(cleanCode(req.params.code));

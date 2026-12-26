@@ -133,6 +133,11 @@ export async function listUserGroups(userId) {
   return rows;
 }
 
+export async function listAllGroups() {
+  const { rows } = await pool.query(`SELECT g.id, g.code, g.name, g.created_at AS "createdAt", COUNT(DISTINCT m.user_id)::int AS members, MAX(msg.created_at) AS "lastActive" FROM chat_groups g LEFT JOIN group_members m ON m.group_id = g.id LEFT JOIN messages msg ON msg.group_id = g.id GROUP BY g.id ORDER BY g.created_at DESC`);
+  return rows;
+}
+
 export async function countMembers(groupId) {
   const { rows } = await pool.query(
     "SELECT COUNT(*)::int AS total FROM group_members WHERE group_id = $1",
