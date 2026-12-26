@@ -179,6 +179,7 @@ export default function VoiceRoom() {
 
         <aside className={`${sideClasses("chat", "right-0")} border-l`}>
           <ChatPanel
+            code={group.code}
             messages={room.messages}
             onSend={room.sendMessage}
             disabled={room.status !== "joined"}

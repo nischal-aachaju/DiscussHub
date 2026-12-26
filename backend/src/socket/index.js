@@ -235,11 +235,14 @@ export function attachRealtime(server) {
     socket.on("chat:send", async (value, reply) => {
       const done = typeof reply === "function" ? reply : () => {};
       const { groupId } = socket.data;
-      const text = String(value ?? "").trim();
+      const text = String(value?.text ?? value ?? "").trim();
       if (!groupId) return done({ error: "You are not in the room." });
-      if (!text || text.length > 1000) return done({ error: "Message must be 1 to 1000 characters." });
+      const attachmentId = Number(value?.attachmentId) || null;
+      if ((!text && !attachmentId) || text.length > 1000) return done({ error: "Message must include text or a file and be 1000 characters or less." });
       try {
-        io.to(channel(groupId)).emit("chat:message", await Group.saveMessage(groupId, user.id, text));
+        const attachment = attachmentId ? await Group.findGroupFile(groupId, attachmentId) : null;
+        if (attachmentId && !attachment) return done({ error: "That file is not in this group." });
+        io.to(channel(groupId)).emit("chat:message", await Group.saveMessage(groupId, user.id, text, attachment));
         done({});
       } catch (error) {
         console.error("Chat failed:", error.message);

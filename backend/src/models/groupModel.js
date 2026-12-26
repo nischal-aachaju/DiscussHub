@@ -35,6 +35,24 @@ export async function createGroupTables() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS group_files (
+        id SERIAL PRIMARY KEY,
+        group_id INTEGER NOT NULL REFERENCES chat_groups(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        original_name VARCHAR(255) NOT NULL,
+        storage_path TEXT NOT NULL,
+        mime_type VARCHAR(255) NOT NULL DEFAULT 'application/octet-stream',
+        size INTEGER NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_id INTEGER REFERENCES group_files(id) ON DELETE SET NULL");
+    await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_name VARCHAR(255)");
+    await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_path TEXT");
+    await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_mime VARCHAR(255)");
+    await client.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_size INTEGER");
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -122,6 +140,54 @@ export async function listMembers(groupId) {
   return rows;
 }
 
+const FILE_COLUMNS = `f.id, f.group_id AS "groupId", f.user_id AS "userId",
+  f.original_name AS "originalName", f.storage_path AS "storagePath",
+  f.mime_type AS "mimeType", f.size, f.created_at AS "createdAt",
+  f.updated_at AS "updatedAt", u.name AS "userName"`;
+
+export async function createGroupFile(groupId, userId, file) {
+  const { rows } = await pool.query(
+    `INSERT INTO group_files (group_id, user_id, original_name, storage_path, mime_type, size)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [groupId, userId, file.originalName, file.storagePath, file.mimeType, file.size],
+  );
+  return findGroupFile(groupId, rows[0].id);
+}
+
+export async function listGroupFiles(groupId) {
+  const { rows } = await pool.query(
+    `SELECT ${FILE_COLUMNS} FROM group_files f JOIN users u ON u.id = f.user_id
+     WHERE f.group_id = $1 ORDER BY f.created_at DESC`, [groupId],
+  );
+  return rows;
+}
+
+export async function findGroupFile(groupId, fileId) {
+  const { rows } = await pool.query(
+    `SELECT ${FILE_COLUMNS} FROM group_files f JOIN users u ON u.id = f.user_id
+     WHERE f.group_id = $1 AND f.id = $2`, [groupId, fileId],
+  );
+  return rows[0];
+}
+
+export async function updateGroupFile(groupId, fileId, file) {
+  const { rows } = await pool.query(
+    `UPDATE group_files SET original_name = $3, storage_path = $4, mime_type = $5,
+       size = $6, updated_at = NOW()
+     WHERE group_id = $1 AND id = $2 RETURNING id`,
+    [groupId, fileId, file.originalName, file.storagePath, file.mimeType, file.size],
+  );
+  return rows[0] ? findGroupFile(groupId, rows[0].id) : null;
+}
+
+export async function deleteGroupFile(groupId, fileId) {
+  const { rows } = await pool.query(
+    "DELETE FROM group_files WHERE group_id = $1 AND id = $2 RETURNING storage_path",
+    [groupId, fileId],
+  );
+  return rows[0];
+}
+
 export async function listUserGroups(userId) {
   const { rows } = await pool.query(
     `SELECT g.code, g.name, g.description,
@@ -147,7 +213,9 @@ export async function countMembers(groupId) {
 }
 
 const MESSAGE_COLUMNS = `m.id, m.body AS text, m.created_at AS "createdAt",
-  m.user_id AS "userId", u.name`;
+  m.user_id AS "userId", u.name, m.attachment_id AS "attachmentId",
+  m.attachment_name AS "attachmentName", m.attachment_mime AS "attachmentMime",
+  m.attachment_size AS "attachmentSize"`;
 
 export async function recentMessages(groupId) {
   const { rows } = await pool.query(
@@ -158,13 +226,15 @@ export async function recentMessages(groupId) {
   return rows.reverse();
 }
 
-export async function saveMessage(groupId, userId, text) {
+export async function saveMessage(groupId, userId, text, attachment = null) {
   const { rows } = await pool.query(
     `WITH m AS (
-       INSERT INTO messages (group_id, user_id, body) VALUES ($1, $2, $3) RETURNING *
+       INSERT INTO messages (group_id, user_id, body, attachment_id, attachment_name, attachment_path, attachment_mime, attachment_size)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *
      )
      SELECT ${MESSAGE_COLUMNS} FROM m JOIN users u ON u.id = m.user_id`,
-    [groupId, userId, text],
+    [groupId, userId, text, attachment?.id ?? null, attachment?.originalName ?? null,
+      attachment?.storagePath ?? null, attachment?.mimeType ?? null, attachment?.size ?? null],
   );
   return rows[0];
 }

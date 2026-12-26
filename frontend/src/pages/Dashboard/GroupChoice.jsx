@@ -111,7 +111,7 @@ export default function GroupChoice() {
         {formError && <div className="mt-4"><Alert>{formError}</Alert></div>}
         <section className="mt-8">
           <h2 className="text-lg font-semibold">Your groups</h2>
-          {groups.length ? <div className="mt-3 grid gap-3 sm:grid-cols-2">{groups.map((group) => <button type="button" key={group.code} onClick={() => navigate(`/room/${group.code}`)} className="rounded-xl border border-line bg-surface p-4 text-left hover:border-primary"><span className="block font-semibold">{group.name}</span><span className="mt-1 block text-xs text-content-muted">{group.code} · {group.memberCount} members</span></button>)}</div> : <p className="mt-2 text-sm text-content-muted">You haven’t joined a group yet.</p>}
+          {groups.length ? <div className="mt-3 grid gap-3 sm:grid-cols-2">{groups.map((group) => <article key={group.code} className="rounded-xl border border-line bg-surface p-4"><h3 className="font-semibold">{group.name}</h3><p className="mt-1 text-xs text-content-muted">{group.code} · {group.memberCount} members</p><div className="mt-3 flex gap-2"><Button size="sm" onClick={() => navigate(`/room/${group.code}`)}>Open group</Button><Button size="sm" variant="outline" onClick={() => navigate(`/groups/${group.code}/files`)}>Files</Button></div></article>)}</div> : <p className="mt-2 text-sm text-content-muted">You haven’t joined a group yet.</p>}
         </section>
       </div>
     </div>
