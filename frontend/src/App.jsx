@@ -27,6 +27,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/room/:code" element={<VoiceRoom />} />
           <Route path="/join/:code" element={<Invite />} />
         </Route>
