@@ -13,6 +13,7 @@ const card = "rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6";
 
 export default function Profile() {
   const { user, updateUser, logout } = useAuth();
+  const required = user.role !== "admin" && !user.avatar_path;
   const navigate = useNavigate();
   const [name, setName] = useState(user.name);
   const [file, setFile] = useState(null);
@@ -70,6 +71,7 @@ export default function Profile() {
       const data = await uploadAvatar(form);
       updateUser(data.user);
       clearFile();
+      if (required) navigate("/dashboard", { replace: true });
     }, "Profile picture updated");
   }
 
@@ -113,9 +115,7 @@ export default function Profile() {
               Manage your account details and profile picture.
             </p>
           </div>
-          <Button variant="outline" onClick={() => navigate("/dashboard")}>
-            Back to dashboard
-          </Button>
+          {!required && <Button variant="outline" onClick={() => navigate("/dashboard")}>Back to dashboard</Button>}
         </div>
 
         <Alert type="success">{notice}</Alert>
@@ -138,9 +138,10 @@ export default function Profile() {
               className="w-full text-sm text-content-muted file:mr-3 file:h-10 file:cursor-pointer file:rounded-lg file:border file:border-line-strong file:bg-surface file:px-4 file:font-semibold file:text-content hover:file:bg-subtle"
             />
             <p className="text-xs text-content-muted">JPG, PNG or WebP, up to 2 MB.</p>
+            {required && <p className="text-sm font-medium text-primary-fg">Add a profile picture to continue to Discuss Hub.</p>}
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button onClick={handleUpload} disabled={!file || busy}>Upload picture</Button>
-              {user.avatar_path && (
+              {user.avatar_path && user.role === "admin" && (
                 <Button variant="outline" onClick={handleRemove} disabled={busy}>Remove picture</Button>
               )}
             </div>

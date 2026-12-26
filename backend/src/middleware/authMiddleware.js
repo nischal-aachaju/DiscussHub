@@ -26,6 +26,13 @@ export function requireAdmin(req, res, next) {
   if (req.user.role !== "admin") throw new AppError("Admin access required", 403);
   next();
 }
+
+export function requireProfilePicture(req, res, next) {
+  if (req.user.role !== "admin" && !req.user.avatar_path) {
+    throw new AppError("Add a profile picture before creating or joining a group", 403);
+  }
+  next();
+}
 export function authorize(...roles) {
   return (req, res, next) => {
     console.log("user:", req.user, "role:", req.user?.role)

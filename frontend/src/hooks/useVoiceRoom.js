@@ -34,10 +34,21 @@ export function useVoiceRoom(code) {
   const [peers, setPeers] = useState({});
   const [streams, setStreams] = useState({});
   const [messages, setMessages] = useState([]);
+  const [roomCount, setRoomCount] = useState(0);
 
   const sessionRef = useRef(null);
   const sceneRef = useRef(new Map()); // latest drawing received from the server
   const boardListenerRef = useRef(null);
+
+  useEffect(() => {
+    const presence = io(SERVER_URL, { withCredentials: true });
+    const refresh = () => presence.emit("room:count:get", code, (reply) => {
+      if (!reply?.error) setRoomCount(reply.count);
+    });
+    presence.on("connect", refresh);
+    presence.on("room:count", setRoomCount);
+    return () => presence.disconnect();
+  }, [code]);
 
   const leave = useCallback((message = "") => {
     const session = sessionRef.current;
@@ -134,6 +145,17 @@ export function useVoiceRoom(code) {
       setMessages((current) => addMessages(current, [message])),
     );
     connection.on("room:replaced", () => leave("You joined this room in another tab."));
+    connection.on("host:mute", () => {
+      if (session.track) session.track.enabled = false;
+      setMuted(true);
+      connection.emit("room:mute", true);
+    });
+    connection.on("host:unmute", () => {
+      if (session.track) session.track.enabled = true;
+      setMuted(false);
+      connection.emit("room:mute", false);
+    });
+    connection.on("host:kicked", () => leave("The group host removed you from this room."));
   }, [code, leave]);
 
   async function toggleMute() {
@@ -166,10 +188,24 @@ export function useVoiceRoom(code) {
     });
   }
 
+  function hostAction(action, userId, muted) {
+    return new Promise((resolve) => {
+      const connection = sessionRef.current?.socket;
+      if (!connection?.connected) return resolve({ error: "Not connected." });
+      connection.timeout(8000).emit(`host:${action}`, { userId, muted }, (timedOut, reply) => {
+        if (!timedOut && !reply?.error && action === "mute") {
+          const target = Object.entries(peers).find(([, peer]) => peer.userId === Number(userId));
+          if (target) setPeers((current) => ({ ...current, [target[0]]: { ...current[target[0]], muted: Boolean(muted) } }));
+        }
+        resolve(timedOut ? { error: "Action was not completed." } : reply);
+      });
+    });
+  }
+
   useEffect(() => () => leave(), [leave]);
 
   return {
-    status, error, micError, muted, socket, self, peers, streams, messages,
-    sceneRef, boardListenerRef, join, leave, toggleMute, sendMessage,
+    status, error, micError, muted, socket, self, peers, streams, messages, roomCount,
+    sceneRef, boardListenerRef, join, leave, toggleMute, sendMessage, hostAction,
   };
 }

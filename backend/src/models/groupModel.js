@@ -85,7 +85,7 @@ export async function findGroupByCode(code) {
 
 export async function findMemberGroup(code, userId) {
   const { rows } = await pool.query(
-    `SELECT g.id, g.code, g.name, g.description
+    `SELECT g.id, g.code, g.name, g.description, m.role
      FROM chat_groups g JOIN group_members m ON m.group_id = g.id
      WHERE g.code = $1 AND m.user_id = $2`,
     [code, userId],
@@ -100,9 +100,21 @@ export async function addMember(groupId, userId) {
   );
 }
 
+export async function removeMember(groupId, userId) {
+  await pool.query("DELETE FROM group_members WHERE group_id = $1 AND user_id = $2", [groupId, userId]);
+}
+
+export async function isGroupHost(groupId, userId) {
+  const { rows } = await pool.query(
+    "SELECT 1 FROM group_members WHERE group_id = $1 AND user_id = $2 AND role = 'host'",
+    [groupId, userId],
+  );
+  return rows.length > 0;
+}
+
 export async function listMembers(groupId) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.name, m.role
+    `SELECT u.id, u.name, u.avatar_path, m.role
      FROM group_members m JOIN users u ON u.id = m.user_id
      WHERE m.group_id = $1 ORDER BY m.joined_at`,
     [groupId],
