@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Sun, Moon } from "lucide-react";
 import Button from "../ui/Button";
+import Avatar from "../ui/Avatar";
 import { useAuth } from "../../hooks/useAuth";
 import logoDark from "../../assets/images/logo.png";
 import logo from "../../assets/images/logo_dark.png";
@@ -99,17 +100,12 @@ export default function Navbar() {
 
           {!loading && user && (
             <Button
-              to={isAdmin ? "/admin" : "/dashboard"}
+              to="/profile"
               variant="outline"
-              aria-label={`${isAdmin ? "Admin dashboard" : "My profile"}: ${displayName}`}
+              aria-label={`My profile: ${displayName}`}
               className="rounded-full! pl-1 pr-1 sm:pr-3"
             >
-              <span
-                aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-solid"
-              >
-                {displayName.charAt(0).toUpperCase()}
-              </span>
+              <Avatar user={user} />
               <span className="max-w-32 truncate max-sm:hidden">{displayName}</span>
               {isAdmin && (
                 <span className="rounded-full bg-primary-bg px-2 py-0.5 text-xs text-primary-fg max-sm:hidden">
@@ -134,3 +130,4 @@ export default function Navbar() {
     </header>
   );
 }
+

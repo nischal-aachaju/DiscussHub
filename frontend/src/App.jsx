@@ -11,6 +11,7 @@ import Home from "./pages/Home";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import VoiceRoom from "./pages/VoiceRoom";
 import Invite from "./pages/Invite";
+import Profile from "./pages/Profile";
 
 export default function App() {
   return (
