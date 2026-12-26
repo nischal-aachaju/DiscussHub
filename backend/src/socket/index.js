@@ -143,17 +143,18 @@ export function attachRealtime(server) {
       });
     });
 
-    socket.on("host:mute", async ({ userId }, reply = () => {}) => {
+    socket.on("host:mute", async ({ userId, muted = true }, reply = () => {}) => {
       const groupId = socket.data.groupId;
       const room = currentRoom();
       if (!groupId || !room || !await Group.isGroupHost(groupId, user.id)) return reply({ error: "Only the group host can mute members." });
       if (userId === user.id) return reply({ error: "You cannot mute yourself." });
       const target = [...room.peers.entries()].find(([, peer]) => peer.userId === Number(userId));
       if (!target) return reply({ error: "That member is not in the voice room." });
-      room.peers.get(target[0]).hostMuted = true;
-      room.peers.get(target[0]).muted = true;
-      io.to(target[0]).emit("host:mute");
-      socket.to(channel(groupId)).emit("peer:muted", { socketId: target[0], muted: true });
+      room.peers.get(target[0]).hostMuted = Boolean(muted);
+      room.peers.get(target[0]).muted = Boolean(muted);
+      if (muted) io.to(target[0]).emit("host:mute");
+      else io.to(target[0]).emit("host:unmute");
+      io.to(channel(groupId)).emit("peer:muted", { socketId: target[0], muted: Boolean(muted) });
       reply({});
     });
 

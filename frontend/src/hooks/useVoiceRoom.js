@@ -139,6 +139,11 @@ export function useVoiceRoom(code) {
       setMuted(true);
       connection.emit("room:mute", true);
     });
+    connection.on("host:unmute", () => {
+      if (session.track) session.track.enabled = true;
+      setMuted(false);
+      connection.emit("room:mute", false);
+    });
     connection.on("host:kicked", () => leave("The group host removed you from this room."));
   }, [code, leave]);
 
@@ -172,13 +177,17 @@ export function useVoiceRoom(code) {
     });
   }
 
-  function hostAction(action, userId) {
+  function hostAction(action, userId, muted) {
     return new Promise((resolve) => {
       const connection = sessionRef.current?.socket;
       if (!connection?.connected) return resolve({ error: "Not connected." });
-      connection.timeout(8000).emit(`host:${action}`, { userId }, (timedOut, reply) =>
-        resolve(timedOut ? { error: "Action was not completed." } : reply),
-      );
+      connection.timeout(8000).emit(`host:${action}`, { userId, muted }, (timedOut, reply) => {
+        if (!timedOut && !reply?.error && action === "mute") {
+          const target = Object.entries(peers).find(([, peer]) => peer.userId === Number(userId));
+          if (target) setPeers((current) => ({ ...current, [target[0]]: { ...current[target[0]], muted: Boolean(muted) } }));
+        }
+        resolve(timedOut ? { error: "Action was not completed." } : reply);
+      });
     });
   }
 

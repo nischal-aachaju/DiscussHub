@@ -13,7 +13,7 @@ export default function MemberList({ members = [], self, peers = {}, onHostActio
           <span className="min-w-0 flex-1 truncate">{member.name}{self?.userId === member.id ? " (you)" : ""}</span>
           {peer && (peer.muted ? <MicOff size={14} className="text-content-muted" /> : <Mic size={14} className="text-success-fg" />)}
           {self?.role === "host" && member.id !== self.userId && <div className="flex gap-1">
-            {peer && <button type="button" onClick={() => onHostAction("mute", member.id)} className="rounded px-2 py-1 text-xs text-content-secondary hover:bg-subtle">Mute</button>}
+            {peer && <button type="button" onClick={() => onHostAction("mute", member.id, !peer.muted)} className="rounded px-2 py-1 text-xs text-content-secondary hover:bg-subtle">{peer.muted ? "Unmute" : "Mute"}</button>}
             <button type="button" onClick={() => onHostAction("kick", member.id)} className="rounded px-2 py-1 text-xs text-danger-fg hover:bg-subtle">Kick</button>
           </div>}
         </li>;
