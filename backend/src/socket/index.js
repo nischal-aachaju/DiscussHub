@@ -105,6 +105,7 @@ export function attachRealtime(server) {
           userId: user.id,
           name: user.name,
           muted: Boolean(payload?.muted),
+          role: group.role,
         };
         rooms.set(group.id, room);
         // the newcomer calls only these people; anyone joining later calls the newcomer
@@ -134,11 +135,41 @@ export function attachRealtime(server) {
     socket.on("room:mute", (muted) => {
       const peer = currentRoom()?.peers.get(socket.id);
       if (!peer) return;
+      if (peer.hostMuted && !muted) return;
       peer.muted = Boolean(muted);
       socket.to(channel(socket.data.groupId)).emit("peer:muted", {
         socketId: socket.id,
         muted: peer.muted,
       });
+    });
+
+    socket.on("host:mute", async ({ userId }, reply = () => {}) => {
+      const groupId = socket.data.groupId;
+      const room = currentRoom();
+      if (!groupId || !room || !await Group.isGroupHost(groupId, user.id)) return reply({ error: "Only the group host can mute members." });
+      if (userId === user.id) return reply({ error: "You cannot mute yourself." });
+      const target = [...room.peers.entries()].find(([, peer]) => peer.userId === Number(userId));
+      if (!target) return reply({ error: "That member is not in the voice room." });
+      room.peers.get(target[0]).hostMuted = true;
+      room.peers.get(target[0]).muted = true;
+      io.to(target[0]).emit("host:mute");
+      socket.to(channel(groupId)).emit("peer:muted", { socketId: target[0], muted: true });
+      reply({});
+    });
+
+    socket.on("host:kick", async ({ userId }, reply = () => {}) => {
+      const groupId = socket.data.groupId;
+      const room = currentRoom();
+      if (!groupId || !room || !await Group.isGroupHost(groupId, user.id)) return reply({ error: "Only the group host can remove members." });
+      if (userId === user.id) return reply({ error: "You cannot remove yourself." });
+      await Group.removeMember(groupId, Number(userId));
+      const target = [...room.peers.entries()].find(([, peer]) => peer.userId === Number(userId));
+      if (target) {
+        io.to(target[0]).emit("host:kicked");
+        const targetSocket = io.sockets.sockets.get(target[0]);
+        if (targetSocket) leaveRoom(targetSocket);
+      }
+      reply({});
     });
 
     // WebRTC setup messages: only passed between people in the same room

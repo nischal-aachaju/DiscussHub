@@ -134,6 +134,12 @@ export function useVoiceRoom(code) {
       setMessages((current) => addMessages(current, [message])),
     );
     connection.on("room:replaced", () => leave("You joined this room in another tab."));
+    connection.on("host:mute", () => {
+      if (session.track) session.track.enabled = false;
+      setMuted(true);
+      connection.emit("room:mute", true);
+    });
+    connection.on("host:kicked", () => leave("The group host removed you from this room."));
   }, [code, leave]);
 
   async function toggleMute() {
@@ -166,10 +172,20 @@ export function useVoiceRoom(code) {
     });
   }
 
+  function hostAction(action, userId) {
+    return new Promise((resolve) => {
+      const connection = sessionRef.current?.socket;
+      if (!connection?.connected) return resolve({ error: "Not connected." });
+      connection.timeout(8000).emit(`host:${action}`, { userId }, (timedOut, reply) =>
+        resolve(timedOut ? { error: "Action was not completed." } : reply),
+      );
+    });
+  }
+
   useEffect(() => () => leave(), [leave]);
 
   return {
     status, error, micError, muted, socket, self, peers, streams, messages,
-    sceneRef, boardListenerRef, join, leave, toggleMute, sendMessage,
+    sceneRef, boardListenerRef, join, leave, toggleMute, sendMessage, hostAction,
   };
 }

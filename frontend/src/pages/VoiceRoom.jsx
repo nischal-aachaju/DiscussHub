@@ -127,7 +127,12 @@ export default function VoiceRoom() {
               <span>{people}</span>
             </p>
             <p className="mt-2 text-xs text-content-muted">Group ID: {group.code}</p>
-            <MemberList members={members} self={inRoom ? room.self : null} peers={room.peers} />
+            <MemberList members={members} self={inRoom ? room.self : null} peers={room.peers}
+              onHostAction={async (action, userId) => {
+                const result = await room.hostAction(action, userId);
+                if (result.error) setLoadError(result.error);
+                else if (action === "kick") getGroup(code).then(setDetails).catch((error) => setLoadError(error.message));
+              }} />
           </div>
 
           {inRoom && (
