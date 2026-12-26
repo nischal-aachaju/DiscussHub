@@ -8,6 +8,7 @@ import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
 import { getGroup } from "../api/groups";
 import { useVoiceRoom } from "../hooks/useVoiceRoom";
+import GroupNotes from "./GroupNotes";
 import logoForDark from "../assets/images/logo.png";
 import logoForLight from "../assets/images/logo_dark.png";
 
@@ -28,6 +29,7 @@ export default function VoiceRoom() {
   const [panel, setPanel] = useState("board");
   const [copied, setCopied] = useState(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const audioBox = useRef(null);
 
   useEffect(() => {
@@ -97,7 +99,7 @@ export default function VoiceRoom() {
           </span>
         </Link>
         <div className="flex items-center gap-3">
-          <Button variant="outline" to={`/groups/${encodeURIComponent(group.code)}/notes`}><NotebookPen size={16} /> Remind me</Button>
+          <Button variant="outline" onClick={() => setShowNotes(true)}><NotebookPen size={16} /> Remind me</Button>
           <Button onClick={copyInvite}>{copied ? "Link copied" : "Invite members"}</Button>
         </div>
       </header>
@@ -176,6 +178,7 @@ export default function VoiceRoom() {
               Turn on sound
             </Button>
           )}
+          {showNotes && <div className="absolute inset-0 z-30 bg-page"><GroupNotes embedded onClose={() => setShowNotes(false)} /></div>}
         </main>
 
         <aside className={`${sideClasses("chat", "right-0")} border-l`}>

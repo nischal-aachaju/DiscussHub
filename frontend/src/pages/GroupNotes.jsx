@@ -9,7 +9,7 @@ const stamp = (value) => new Date(value).toLocaleString([], {
   year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
 });
 
-export default function GroupNotes() {
+export default function GroupNotes({ embedded = false, onClose }) {
   const { code = "" } = useParams();
   const [group, setGroup] = useState(null);
   const [notes, setNotes] = useState([]);
@@ -58,8 +58,8 @@ export default function GroupNotes() {
     finally { setBusy(false); }
   }
 
-  return <div className="min-h-[calc(100dvh-4rem)] bg-page px-4 py-8 text-content sm:px-8"><div className="mx-auto max-w-4xl">
-    <Link to={`/room/${encodeURIComponent(code)}`} className="inline-flex items-center gap-2 text-sm text-primary-fg"><ArrowLeft size={16} /> Back to room</Link>
+  return <div className={`${embedded ? "h-full overflow-y-auto" : "min-h-[calc(100dvh-4rem)]"} bg-page px-4 py-8 text-content sm:px-8`}><div className="mx-auto max-w-4xl">
+    {embedded ? <button type="button" onClick={onClose} className="inline-flex items-center gap-2 text-sm text-primary-fg"><ArrowLeft size={16} /> Back to room</button> : <Link to={`/room/${encodeURIComponent(code)}`} className="inline-flex items-center gap-2 text-sm text-primary-fg"><ArrowLeft size={16} /> Back to room</Link>}
     <div className="mt-5"><p className="text-xs uppercase tracking-wide text-content-muted">Group reminders</p><h1 className="text-2xl font-bold">{group?.name || "Loading group..."} · Remind me</h1><p className="mt-1 text-sm text-content-secondary">Notes are shared with everyone in this group.</p></div>
     <div className="mt-3"><Alert>{error}</Alert></div>
     <form onSubmit={save} className="mt-5 rounded-xl border border-line bg-surface p-4 sm:p-5">
