@@ -8,6 +8,9 @@ import { attachRealtime } from './src/socket/index.js';
 import { notFound } from './src/middleware/notFound.js';
 import { errorHandler } from './src/middleware/errorHandler.js';
 import cors from "cors"
+import path from "node:path";
+import profileRoutes, { UPLOAD_ROOT } from "./src/routes/profileRoutes.js";
+import { protect } from "./src/middleware/authMiddleware.js";
 
 const app = express();
 const PORT = process.env.PORT;
@@ -25,6 +28,8 @@ app.use((req, res, next) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/groups', groupRoutes)
+app.use("/uploads/avatars", express.static(path.join(UPLOAD_ROOT, "avatars")));
+app.use("/api/profile", protect, profileRoutes);
 
 app.get("/", (req, res) => {
     res.send("Discuss Hub")

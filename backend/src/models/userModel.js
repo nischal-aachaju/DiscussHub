@@ -17,6 +17,9 @@ export async function createUsersTable() {
       )
     `);
    
+    await client.query(
+      "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT",
+    );
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -26,7 +29,7 @@ export async function createUsersTable() {
   }
 }
 
-const PUBLIC_COLUMNS = "id, name, email, role, created_at";
+const PUBLIC_COLUMNS = "id, name, email, role, avatar_path, created_at";
 export async function findByEmail(email) {
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
@@ -47,5 +50,20 @@ VALUES ($1, $2, $3)
 RETURNING ${PUBLIC_COLUMNS}`,
     [name, email, passwordHash],
   );  
+  return result.rows[0];
+}
+
+export async function updateName(id, name) {
+  const result = await pool.query(
+    `UPDATE users SET name = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [name, id],
+  );
+  return result.rows[0];
+}
+export async function setAvatar(id, avatarPath) {
+  const result = await pool.query(
+    `UPDATE users SET avatar_path = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [avatarPath, id],
+  );
   return result.rows[0];
 }
