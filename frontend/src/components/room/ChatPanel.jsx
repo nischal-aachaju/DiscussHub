@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { Plus, Send } from "lucide-react";
 
 export default function ChatPanel({ messages = [], onSend, disabled, memberCount }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const listRef = useRef(null);
+  const fileInputRef = useRef(null);
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTo({ top: list.scrollHeight });
@@ -25,7 +26,12 @@ export default function ChatPanel({ messages = [], onSend, disabled, memberCount
     </div>
     <form onSubmit={submit} className="border-t border-line p-3">
       {error && <p role="alert" className="mb-2 text-xs text-danger-fg">{error}</p>}
-      <div className="flex gap-2"><input value={text} onChange={(event) => setText(event.target.value)} maxLength={1000} disabled={disabled} placeholder={disabled ? "Join to chat" : "Write a message"} className="min-w-0 flex-1 rounded-lg border border-line bg-page px-3 py-2 text-sm outline-none focus:border-primary" /><button disabled={disabled || !text.trim()} className="rounded-lg bg-primary px-3 text-white disabled:opacity-50" aria-label="Send message"><Send size={16} /></button></div>
+      <div className="flex gap-2">
+        <input ref={fileInputRef} type="file" className="hidden" aria-label="Choose a file" />
+        <button type="button" onClick={() => fileInputRef.current?.click()} disabled={disabled} className="rounded-lg border border-line bg-page px-3 text-content-secondary hover:bg-subtle disabled:opacity-50" aria-label="Add file" title="Add file"><Plus size={18} /></button>
+        <input value={text} onChange={(event) => setText(event.target.value)} maxLength={1000} disabled={disabled} placeholder={disabled ? "Join to chat" : "Write a message"} className="min-w-0 flex-1 rounded-lg border border-line bg-page px-3 py-2 text-sm outline-none focus:border-primary" />
+        <button disabled={disabled || !text.trim()} className="rounded-lg bg-primary px-3 text-white disabled:opacity-50" aria-label="Send message"><Send size={16} /></button>
+      </div>
     </form>
   </div>;
 }
