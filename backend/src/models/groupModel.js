@@ -102,7 +102,7 @@ export async function addMember(groupId, userId) {
 
 export async function listMembers(groupId) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.name, m.role
+    `SELECT u.id, u.name, u.avatar_path, m.role
      FROM group_members m JOIN users u ON u.id = m.user_id
      WHERE m.group_id = $1 ORDER BY m.joined_at`,
     [groupId],
